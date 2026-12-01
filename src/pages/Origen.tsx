@@ -58,7 +58,7 @@ const COPY: Copy<{
     moreTitle: "Lo que lo acompaña",
     more: [
       { art: "matcha", title: "Matcha", text: "Matcha latte, frío o caliente, y nuestras combinaciones de fresa, pistacho y vainilla." },
-      { art: "reposteria", title: "Repostería de obrador", text: "Cookies, tartas, muffin y la magdalena de temporada, de obradores artesanos." },
+      { art: "reposteria", title: "Repostería de obrador", text: "Cookies y tartas de obradores artesanos." },
       { art: "acai", title: "Açaí y fruta", text: "Açaí bowl con granola y toppings, y smoothies de fruta al cien por cien." },
     ],
     learnTitle: "Aprende jugando",
@@ -97,7 +97,7 @@ const COPY: Copy<{
     moreTitle: "What goes with it",
     more: [
       { art: "matcha", title: "Matcha", text: "Matcha latte, hot or iced, and our strawberry, pistachio and vanilla blends." },
-      { art: "reposteria", title: "Bakery", text: "Cookies, cakes, muffins and the seasonal magdalena, from artisan bakeries." },
+      { art: "reposteria", title: "Bakery", text: "Cookies and cakes from artisan bakeries." },
       { art: "acai", title: "Açaí and fruit", text: "Açaí bowls with granola and toppings, and 100% fruit smoothies." },
     ],
     learnTitle: "Learn as you play",
@@ -136,7 +136,7 @@ const COPY: Copy<{
     moreTitle: "Pour l’accompagner",
     more: [
       { art: "matcha", title: "Matcha", text: "Matcha latte, chaud ou glacé, et nos recettes fraise, pistache et vanille." },
-      { art: "reposteria", title: "Pâtisserie artisanale", text: "Cookies, gâteaux, muffin et la magdalena de saison, d’ateliers artisanaux." },
+      { art: "reposteria", title: "Pâtisserie artisanale", text: "Cookies et gâteaux d’ateliers artisanaux." },
       { art: "acai", title: "Açaí et fruits", text: "Açaí bowl avec granola et toppings, et smoothies 100 % fruits." },
     ],
     learnTitle: "Apprendre en jouant",

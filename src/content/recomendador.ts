@@ -141,10 +141,6 @@ export const PROFILES: Profile[] = [
     pitch: c("La clásica de chips de chocolate.", "The classic chocolate chip cookie.", "Le cookie classique aux pépites de chocolat.") },
   { pos: "Cookie de la semana", kind: "comida", temp: "ambos", caffeine: 0, sweet: 3, intensity: 2, milk: false, tastes: ["sorpresa"], hunger: 1, varies: true,
     pitch: c("Cambia cada semana: pregúntanos cuál toca.", "Changes every week: ask us which one it is.", "Change chaque semaine : demandez-nous lequel.") },
-  { pos: "Magdalena de temporada", kind: "comida", temp: "ambos", caffeine: 0, sweet: 2, intensity: 1, milk: false, tastes: ["ligero"], hunger: 1, varies: true,
-    pitch: c("Esponjosa y ligera, de temporada.", "Light and fluffy, seasonal.", "Moelleuse et légère, de saison.") },
-  { pos: "Muffin de zanahoria y nueces", kind: "comida", temp: "ambos", caffeine: 0, sweet: 2, intensity: 1, milk: false, tastes: ["zanahoria"], hunger: 1,
-    pitch: c("Zanahoria y nueces en formato muffin.", "Carrot and walnuts, muffin-style.", "Carotte et noix, en muffin.") },
   { pos: "Tarta de zanahoria y nueces", kind: "comida", temp: "ambos", caffeine: 0, sweet: 2, intensity: 1, milk: false, tastes: ["zanahoria"], hunger: 2,
     pitch: c("Nuestro bizcocho de zanahoria y nueces, el del menú desayuno o merienda.", "Our carrot and walnut cake, the one in the breakfast menu.", "Notre gâteau carotte et noix, celui de la formule petit-déjeuner.") },
   { pos: "Tarta de queso / cheesecake", kind: "comida", temp: "ambos", caffeine: 0, sweet: 2, intensity: 2, milk: false, tastes: ["cremoso"], hunger: 2,
@@ -282,7 +278,6 @@ export function rankFoods(a: Answers): Scored[] {
 /** Combos de la carta: [bebida, comida] → combo. */
 const COMBOS: [string, string, string][] = [
   ["Café con leche", "Tarta de zanahoria y nueces", "Café con leche + bizcocho de zanahoria"],
-  ["Café con leche", "Muffin de zanahoria y nueces", "Café con leche + muffin de zanahoria y nueces"],
   ["Matcha Latte", "Tarta de zanahoria y nueces", "Matcha Latte + bizcocho de zanahoria"],
   ["Café con leche", "Tarta de queso / cheesecake", "Café con leche + cheesecake"],
   ["Strawberry Iced Matcha", "Cookie chocolate chips", "Strawberry Break"],
