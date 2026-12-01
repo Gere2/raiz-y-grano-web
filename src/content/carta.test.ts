@@ -3,8 +3,8 @@ import { CARTA_VERSION, FAMILIES, fromPrice, posProducts } from "./carta";
 
 /**
  * Catálogo de producción 2026-2027-v22 (verificado el 2026-09-28): los 53
- * productos visibles del TPV con su precio. Si el TPV cambia, este test falla
- * hasta que la carta de la web y esta lista se actualicen juntas.
+ * productos visibles del TPV con su precio. La carta pública conserva estos
+ * precios y excluye las referencias retiradas el 01-12-2026.
  */
 const TPV_V22: [string, number][] = [
   ["Agua", 1],
@@ -62,18 +62,25 @@ const TPV_V22: [string, number][] = [
   ["Vanilla Iced Latte", 4],
 ];
 
+const RETIRADOS_DE_LA_WEB = new Set([
+  "Magdalena de temporada",
+  "Muffin de zanahoria y nueces",
+  "Café con leche + muffin de zanahoria y nueces",
+]);
+const CARTA_PUBLICA = TPV_V22.filter(([name]) => !RETIRADOS_DE_LA_WEB.has(name));
+
 describe("carta 2026/27", () => {
   it("es la versión del catálogo que dice ser", () => {
     expect(CARTA_VERSION).toBe("2026-2027-v22");
   });
 
-  it("tiene todos los productos del TPV, y ninguno más", () => {
+  it("incluye los productos vigentes y excluye los retirados", () => {
     const web = posProducts().map((p) => p.pos).sort();
-    expect(web).toEqual(TPV_V22.map(([name]) => name).sort());
+    expect(web).toEqual(CARTA_PUBLICA.map(([name]) => name).sort());
   });
 
   it("cobra lo mismo que el TPV", () => {
-    const tpv = new Map(TPV_V22);
+    const tpv = new Map(CARTA_PUBLICA);
     for (const { pos, price } of posProducts()) {
       expect([pos, price]).toEqual([pos, tpv.get(pos)]);
     }
@@ -93,7 +100,7 @@ describe("carta 2026/27", () => {
   it("calcula el «desde» de cada familia", () => {
     const byId = Object.fromEntries(FAMILIES.map((f) => [f.id, fromPrice(f)]));
     expect(byId).toEqual({
-      cafe: 2, "cafe-frio": 3.5, matcha: 3, chai: 2, tes: 2, fruta: 4.5, reposteria: 1.5, cookiecup: 3.5, combos: 4.5,
+      cafe: 2, "cafe-frio": 3.5, matcha: 3, chai: 2, tes: 2, fruta: 4.5, reposteria: 2, cookiecup: 3.5, combos: 4.5,
     });
   });
 

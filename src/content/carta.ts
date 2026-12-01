@@ -1,24 +1,25 @@
 import type { Copy } from "@/i18n";
 
 /**
- * La carta 2026/27, tal como la cobra el TPV y la vende la app.
+ * La carta 2026/27 de la web, basada en los precios del TPV.
  *
  * Fuente: catálogo de producción `2026-2027-v22`, verificado el 28-09-2026
  * (53 productos visibles, 0 discrepancias; `output/catalog-sync-2026-09-28`
  * en raiz-app), agrupado en las nueve familias de la carta impresa y del
- * informe de septiembre. Los modificadores salen de
+ * informe de septiembre. La revisión del 01-12-2026 retira tres referencias
+ * de la carta pública con la aprobación del local. Los modificadores salen de
  * `apps/pos/src/lib/pos-modifiers.ts` y el menú desayuno o merienda de
  * `apps/app/lib/breakfast-menu.ts`.
  *
  * `pos` es el nombre exacto del producto en el TPV: así cada línea de la web
  * lleva a su producto, y `carta.test.ts` comprueba nombres y precios contra
- * la v22. Si cambia un precio en el TPV hay que cambiarlo aquí (y en el
- * test) y actualizar `CARTA_UPDATED`. La carta al día, con pedido, es la de
- * la app, y la web lo dice.
+ * la v22 para los productos que siguen en carta. Si cambia un precio en el TPV
+ * hay que cambiarlo aquí y en el test, y actualizar `CARTA_UPDATED`.
+ * La carta al día, con pedido, es la de la app.
  */
 
 export const CARTA_VERSION = "2026-2027-v22";
-export const CARTA_UPDATED = "2026-09-28";
+export const CARTA_UPDATED = "2026-12-01";
 
 export type Variant = { pos: string; label: Copy<string>; price: number };
 
@@ -278,9 +279,9 @@ export const FAMILIES: Family[] = [
     art: "reposteria",
     name: { es: "Repostería", en: "Bakery", fr: "Pâtisserie" },
     blurb: {
-      es: "Cookies, tartas, muffin y magdalena de temporada.",
-      en: "Cookies, cakes, muffins and a seasonal magdalena.",
-      fr: "Cookies, gâteaux, muffin et magdalena de saison.",
+      es: "Cookies y tartas de obrador.",
+      en: "Cookies and cakes from artisan bakeries.",
+      fr: "Cookies et gâteaux de pâtissiers artisans.",
     },
     items: [
       {
@@ -293,21 +294,6 @@ export const FAMILIES: Family[] = [
         name: { es: "Cookie de la semana", en: "Cookie of the week", fr: "Cookie de la semaine" },
         note: { es: "Cambia cada semana", en: "Changes every week", fr: "Change chaque semaine" },
         price: 2,
-      },
-      {
-        pos: "Magdalena de temporada",
-        name: { es: "Magdalena de temporada", en: "Seasonal magdalena", fr: "Magdalena de saison" },
-        note: {
-          es: "Cambia con la temporada",
-          en: "A Spanish-style muffin; changes with the season",
-          fr: "Petit gâteau espagnol ; change selon la saison",
-        },
-        price: 1.5,
-      },
-      {
-        pos: "Muffin de zanahoria y nueces",
-        name: { es: "Muffin de zanahoria y nueces", en: "Carrot & walnut muffin", fr: "Muffin carotte et noix" },
-        price: 2.5,
       },
       {
         pos: "Tarta de zanahoria y nueces",
@@ -370,15 +356,6 @@ export const FAMILIES: Family[] = [
           es: "Café con leche + bizcocho de zanahoria",
           en: "Latte + carrot cake",
           fr: "Café au lait + gâteau à la carotte",
-        },
-        price: 4.5,
-      },
-      {
-        pos: "Café con leche + muffin de zanahoria y nueces",
-        name: {
-          es: "Café con leche + muffin de zanahoria y nueces",
-          en: "Latte + carrot & walnut muffin",
-          fr: "Café au lait + muffin carotte et noix",
         },
         price: 4.5,
       },

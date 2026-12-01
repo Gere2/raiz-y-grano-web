@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
-import { ArrowLeft, Lightbulb, Plus, RotateCcw, Shuffle, Sparkles } from "lucide-react";
+import { ArrowLeft, Lightbulb, MapPin, Plus, RotateCcw, Shuffle, Sparkles } from "lucide-react";
 import { formatPrice, useCopy, useLang, type Copy, type Lang } from "@/i18n";
-import { SITE } from "@/content/site";
+import { SITE, formatShift } from "@/content/site";
 import {
   PRESETS,
   PROFILES,
@@ -122,6 +122,8 @@ type UiCopy = {
   alsoLike: string;
   allergy: string;
   allergyLink: string;
+  pickup: string;
+  pickupHint: (hours: string) => string;
   privacy: string;
   together: (total: string) => string;
   combo: (total: string, saving: string) => string;
@@ -159,6 +161,8 @@ const UI: Copy<UiCopy> = {
     alsoLike: "También te puede gustar",
     allergy: "¿Alergias o intolerancias? Pregúntanos antes de pedir.",
     allergyLink: "Alérgenos",
+    pickup: "Dónde y cuándo recoger",
+    pickupHint: (h) => `Entre el Edificio H y el CRAI (campus UFV) · lunes a viernes, ${h}`,
     privacy: "Todo pasa en tu navegador: no guardamos tus respuestas.",
     together: (t) => `Juntos: ${t}`,
     combo: (t, s) => `En combo: ${t} (te ahorras ${s})`,
@@ -194,6 +198,8 @@ const UI: Copy<UiCopy> = {
     alsoLike: "You might also like",
     allergy: "Allergies or intolerances? Ask us before you order.",
     allergyLink: "Allergens",
+    pickup: "Where and when to pick up",
+    pickupHint: (h) => `Between Building H and the CRAI library (UFV campus) · Monday to Friday, ${h}`,
     privacy: "It all happens in your browser: we don’t store your answers.",
     together: (t) => `Together: ${t}`,
     combo: (t, s) => `As a combo: ${t} (you save ${s})`,
@@ -229,6 +235,8 @@ const UI: Copy<UiCopy> = {
     alsoLike: "Vous aimerez peut-être aussi",
     allergy: "Allergies ou intolérances ? Demandez-nous avant de commander.",
     allergyLink: "Allergènes",
+    pickup: "Où et quand récupérer",
+    pickupHint: (h) => `Entre le bâtiment H et le CRAI (campus UFV) · du lundi au vendredi, ${h}`,
     privacy: "Tout se passe dans votre navigateur : nous ne gardons pas vos réponses.",
     together: (t) => `Ensemble : ${t}`,
     combo: (t, s) => `En formule : ${t} (vous économisez ${s})`,
@@ -649,6 +657,9 @@ function TipList({ items }: { items: string[] }) {
   );
 }
 
+/** «8:00 – 13:00 / 14:00 – 19:00», del horario único de `SITE`. */
+const PICKUP_HOURS = SITE.hours.shifts.map(formatShift).join(" / ");
+
 function ResultActions({
   familyId,
   ui,
@@ -668,6 +679,16 @@ function ResultActions({
           {ui.seeMenu}
         </ButtonLink>
       </div>
+      {/* Recogida: el resultado lleva a pedir, pero no decía dónde ni cuándo recoger. */}
+      <p className="flex items-start gap-2 text-[14px] leading-snug text-ink-soft">
+        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
+        <span>
+          <TextLink to="/#visitanos" className="font-semibold text-forest">
+            {ui.pickup}
+          </TextLink>
+          <span className="block text-[13px] text-ink-muted">{ui.pickupHint(PICKUP_HOURS)}</span>
+        </span>
+      </p>
       <div className="flex flex-wrap gap-x-5 gap-y-2">
         <button type="button" onClick={onAnother} className="inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-forest hover:underline">
           <Shuffle className="h-4 w-4" aria-hidden="true" />

@@ -80,7 +80,10 @@ describe("páginas prerenderizadas", () => {
     expect(carta).toContain("Café de especialidad V60");
     expect(carta).toContain("4,50 €");
     expect(carta).toContain("Strawberry Break");
-    expect(carta).toContain("28 de septiembre de 2026");
+    expect(carta).toContain("1 de diciembre de 2026");
+    for (const html of [carta, render("/origen"), render("/")]) {
+      expect(html).not.toMatch(/muffin de zanahoria|magdalena de temporada/i);
+    }
   });
 
   it("responde con la ficha retirada a los QR antiguos y con 404 al resto", () => {
