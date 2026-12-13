@@ -1,6 +1,6 @@
 'use strict';
 const $=s=>document.getElementById(s), money=n=>n.toLocaleString('es-ES',{style:'currency',currency:'EUR'}),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clamp=(n,a,b)=>Math.max(a,Math.min(b,+n||0));
-const icons={share:'M12 16V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2',undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',redo:'m15 5 6 6-6 6m6-6H10q-7 0-7 8',ruler:'M3 7h18v10H3zM7 7v5m5-5v3m5-3v5',layers:'m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',bag:'M4 8h16l1 13H3zM8 10V7a4 4 0 0 1 8 0v3',x:'m6 6 12 12M6 18 18 6',plus:'M4 12h16M12 4v16',out:'M13 4h7v7m0-7-10 10M9 5H4v15h15v-5',back:'M19 12H4m6-6-6 6 6 6',copy:'M9 9h12v12H9zM15 6V3H3v12h3',bin:'M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4'};
+const icons={expand:'m5 15 7-7 7 7',zoom:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6M7 10h6M10 7v6',shrink:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6M7 10h6',share:'M12 16V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2',undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',redo:'m15 5 6 6-6 6m6-6H10q-7 0-7 8',ruler:'M3 7h18v10H3zM7 7v5m5-5v3m5-3v5',layers:'m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',bag:'M4 8h16l1 13H3zM8 10V7a4 4 0 0 1 8 0v3',x:'m6 6 12 12M6 18 18 6',plus:'M4 12h16M12 4v16',out:'M13 4h7v7m0-7-10 10M9 5H4v15h15v-5',back:'M19 12H4m6-6-6 6 6 6',copy:'M9 9h12v12H9zM15 6V3H3v12h3',bin:'M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4'};
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>';
 document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
 const types=[
@@ -36,11 +36,134 @@ const facts=[
 const guidance=['La fachada mide 290 cm de ancho. Cada lado inclinado mide 159 cm, 318 cm entre los dos sin holgura.','Vista lateral esquemática. El hueco es más estrecho que el frontal.','La distribución es ilustrativa. El estante mide 97 cm de ancho y 20 de fondo. Comprueba altura libre y posición de los soportes. Deja libre la puerta.','Los 113 cm son el saliente indicado en la ficha. Comprueba el fondo útil sobre la barra y el paso libre. Las cajas de las piezas representan su base.'];
 let view=0;
 const fmt=n=>n.toLocaleString('es-ES',{maximumFractionDigits:2}),scales=[scale,3.8,3.7,2.52],defaults=[0,6,9,12];
-const viewOf=a=>a.v??0, zoneOf=a=>a.z??([0,9].includes(a.t)&&viewOf(a)<2?16+viewOf(a):defaults[viewOf(a)]);
-function switchView(v){
- view=v;idx=-1;mode='catalog';draw();panel()
+const viewOf=a=>a.v??0, zoneOf=a=>a.z??([0,9].includes(a.t)&&viewOf(a)<2?16+viewOf(a):viewOf(a)===0&&a.y<292?5:viewOf(a)===0&&a.y>655?2:defaults[viewOf(a)]);
+// Miniaturas de las cuatro vistas y pruebas sin duplicar la compra.
+let trial=null;
+const viewButtons=[...document.querySelectorAll('#views button')];
+function previewViews(){
+ viewButtons.forEach((b,i)=>{
+ let c=document.createElement('canvas');c.width=204;c.height=136;let g=c.getContext('2d');g.scale(c.width/W,c.height/H);frame(g,i);
+ let img=document.createElement('img');img.alt='';img.src=c.toDataURL('image/webp',.9);b.prepend(img)
+ })
 }
-function tabs(){
+function spot(a,z){
+ const h=size(a)[1];
+ const locations=[[768,470],[768,785],[768,810],[492,153],[768,178],[768,290-h/2],[768,337],[768,738],[768,103],[515,325-h/2],[1102,478],[1079,930],[768,528],[255,460],[768,675],[768,328],[768,321],[768,140]];
+ let [x,y]=locations[z]||[768,493];
+ if((z===0||z===6)&&[3,5,6].includes(a.t))y=(z===0?635:553)-h/2;
+ a.x=x;a.y=clamp(y,Math.min(h/2,490),H-Math.min(h/2,490))
+}
+function summaryFit(a,z){
+ const [,v,w,h,k]=zones[z],lines=metrics(a,z),fails=lines.find(([n])=>n===false),unknown=lines.find(([n])=>n===null);
+ let label=fails?(k==='line'?'Se queda corto':'No cabe'):unknown?(k==='depth'?'Falta el fondo':'Falta el alto'):k==='line'?'Cubre el tramo':z===12?'Cabe en el contorno exterior':z===10?'Dentro del marco':z===11?'Dentro de la medida':z===9?'Cabe en la base':'Cabe por medidas';
+ let text=fails?fails[1]:unknown?(lines[0][0]?'El ancho cabe. Añade '+(k==='depth'?'el fondo':'el alto')+'.':'Añade la medida'):lines.map(l=>l[1]).join(' · ');
+ if(!fails&&!unknown&&z===9)text='Sobran '+fmt(97-a.w)+' cm de ancho y '+fmt(20-a.d)+' de fondo. Comprueba el alto.';
+ if(!fails&&!unknown&&z===12)text='Comprueba el paso libre y el espacio útil.';
+ if(a.r&&k!=='line')text+=' Sin contar el giro.';
+ return {label,text,status:fails?'bad':unknown?'ask':'ok',place:zones[z][0]+' · '+fmt(w)+(h?' × '+fmt(h):'')+' cm'}
+}
+function quickInfo(){
+ const a=trial||active();
+ document.body.classList.toggle('trying',!!trial);
+ if($('save').textContent!=='Sin guardar · descarga el diseño'&&phoneMode.matches)$('save').textContent=trial?'Prueba sin guardar':a?'Arrastra el adorno para moverlo':'Toca un adorno para decorar';
+ document.body.classList.toggle('chosen',!!a);
+ $('measure').lastChild.textContent=measures?'Ocultar medidas':'Ver medidas';
+ if(!a)return;
+ const info=summaryFit(a,zoneOf(a));
+ $('verdict').className=info.status;
+ $('verdict').innerHTML='<b>'+info.label+'</b><span>'+info.place+'</span><small>'+info.text+'</small>';
+ $('tryText').textContent=trial?'Así quedaría · '+views[view]:'Toca otra vista para probarlo allí';
+}
+function trialInputs(){
+ const z=zoneOf(trial),kind=zones[z][4],two=kind==='depth'?'d':'h';
+ const input=(key,label)=>'<label>'+label+' (cm)<input data-dim="'+key+'" inputmode="decimal" placeholder="¿Cuánto mide?" value="'+(trial[key]??'')+'"></label>';
+ $('trialSizes').innerHTML=input('w',kind==='line'?'Largo':'Ancho')+(kind==='line'?'':input(two,two==='d'?'Fondo':'Alto'));
+ const fields=[...$('trialSizes').querySelectorAll('input')];
+ $('placeHere').disabled=false;
+ fields.forEach(f=>f.oninput=()=>{
+ if(!trial)return;
+ let raw=f.value.trim().replace(',','.'),key=f.dataset.dim,ok=raw===''?key!=='w':+raw>=.1&&+raw<=5000;
+ f.setCustomValidity(ok?'':'Escribe una medida entre 0,1 y 5.000 cm');
+ $('placeHere').disabled=fields.some(i=>!i.validity.valid);
+ if(!ok){f.reportValidity();return}
+ trial[key]=raw===''?null:Math.round(+raw*100)/100;
+ spot(trial,z);draw()
+ })
+}
+
+function switchView(v){
+ resetZoom();setExpanded(false);
+ const a=active();
+ if(!a){trial=null;view=v;idx=-1;mode='catalog';draw();panel();return}
+ const previous=trial;view=v;trial=null;
+ if(viewOf(a)!==v){
+ trial={...(previous||a),v,z:undefined,y:493};
+ if(v===0&&[1,2].includes(a.t))trial.z=5;
+ spot(trial,zoneOf(trial));trialInputs()
+ }
+ draw()
+}
+$('placeHere').onclick=()=>{
+ if(!trial||!active()||$('placeHere').disabled)return;
+ record();Object.assign(active(),trial);trial=null;refresh()
+};
+$('returnView').onclick=()=>{if(active())switchView(viewOf(active()))};
+$('browse').onclick=()=>{trial=null;select(-1)};
+$('quickDone').onclick=()=>select(-1);
+$('quickFit').onclick=()=>{if(active())compare(zoneOf(active()))};
+$('verdict').onclick=()=>{if(!trial&&active())compare(zoneOf(active()))};
+$('more').onclick=()=>{
+ modal('Mi caseta','<button id="allSizes" class="wide line">Todas las medidas</button><button id="myBudget" class="wide line">Presupuesto</button><button id="myFiles" class="wide line">Mis diseños</button><button id="sendIt" class="wide primary">Compartir o descargar</button>');
+ for(const [b,id] of [['allSizes','guide'],['myBudget','budget'],['myFiles','designs'],['sendIt','share']])$(b).onclick=()=>{closeModal();$(id).click()}
+};
+function decoratePanel(a){
+ let p=$('panel'),box=document.createElement('details');
+ box.id='extras';box.innerHTML='<summary>Foto, tienda y más</summary>';
+ const half=p.querySelector('.half'),name=$('name').parentElement,price=$('price').parentElement,controls=p.querySelector('.separator'),angle=$('angle').parentElement;
+ let quick=document.createElement('div');quick.id='simpleEdit';quick.innerHTML='<div class="simpleTitle"><img class="prev" alt=""><b></b><button class="primary" id="finished">Listo</button></div>';
+ quick.querySelector('img').src=a.photo||previews[a.t];quick.querySelector('b').textContent=a.n;
+ let row=p.firstElementChild,old=row.nextElementSibling;
+ const z=zoneOf(a),kind=zones[z][4],isDepth=kind==='depth',k=isDepth?'d':'h';
+ const extra=document.createElement('label');
+ extra.innerHTML=(isDepth?'Fondo':'Alto')+' (cm)<input id="second" type="text" inputmode="decimal" placeholder="¿Cuánto mide?" value="'+(a[k]??'')+'">';
+ const second=extra.querySelector('input');
+ let changed=false;
+ second.oninput=()=>{
+ let n=second.value.trim().replace(',','.');
+ if(n!==''&&(!(Number(n)>=.1)||+n>5000)){second.setCustomValidity('Indica una medida entre 0,1 y 5.000 cm');second.reportValidity();return}
+ second.setCustomValidity('');if(!changed){record();changed=true}a[k]=n===''?null:Math.round(+n*100)/100;
+ $('fit').innerHTML=comparison(a,z);draw();save()
+ };
+ second.onchange=()=>{changed=false;if(!second.validity.valid){second.setCustomValidity('');second.value=a[k]??''}};
+ if(kind==='line')$('cm').parentElement.firstChild.textContent='Largo (cm)';
+ const fitButton=$('fitButton');fitButton.textContent='Elegir otra zona o medida';
+ const fit=$('fit');fit.remove();fitButton.remove();half.remove();price.remove();
+ if(kind!=='line')half.append(extra);else half.classList.add('single');
+ old.remove();row.remove();controls.remove();
+ box.append(old,name);
+ if($('style'))box.append($('style').parentElement);
+ box.append(price);
+ while(p.firstChild)box.append(p.firstChild);
+ quick.append(half);
+ const act=document.createElement('div');act.className='quickActions';act.append($('remove')||controls.firstElementChild,row.lastElementChild);
+ p.append(quick,act,box,fitButton);
+ box.append(fit);
+ act.insertBefore(fitButton,act.lastChild);fitButton.textContent='Cambiar zona';fitButton.className='line';
+ if(a.t===11&&!a.photo){
+ let imageButton=document.createElement('button');imageButton.id='snap';imageButton.textContent='Poner una foto del producto';imageButton.onclick=()=>$('pick').click();quick.append(imageButton);
+ let pick=document.createElement('div');pick.className='chooser';
+ pick.innerHTML='<small>¿A qué se parece?</small><div>'+types.slice(0,11).map(([name],i)=>'<button data-look="'+i+'" aria-label="'+name+'"><img alt="" src="'+previews[i]+'">'+name+'</button>').join('')+'</div>';
+ quick.after(pick);
+ pick.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('style').value=b.dataset.look;$('style').dispatchEvent(new Event('change'))})
+ }
+ $('finished').onclick=()=>select(-1);
+ if(a.t===7||a.t===10)quick.append($('caption').parentElement);
+ box.ontoggle=()=>{if(box.open){setExpanded(true);p.scrollTop=box.offsetTop-p.offsetTop}};
+ $('name').addEventListener('input',()=>quick.querySelector('b').textContent=a.n||'Producto')
+}
+
+
+function tabs(){quickInfo();
  document.querySelectorAll('#views button').forEach((b,i)=>b.setAttribute('aria-pressed',i===view));
  $('board').setAttribute('aria-label',views[view]+'. Selecciona una pieza para moverla. También puedes abrirla en la lista.');
  $('hint').textContent=view===0?'Arrastra las piezas o toca una medida para comparar.':view===3?'Vista superior. El trazo discontinuo indica que falta el fondo del producto.':'Esquema orientativo. Toca una medida para comparar.';
@@ -54,22 +177,28 @@ function frame(g,v){
  if(v===0){g.drawImage(bg,0,0,W,H);return}
  const pine='#24493b',wood='#845132',edge='#643b25';
  function rect(x,y,w,h,fill,stroke){g.fillStyle=fill;g.fillRect(x,y,w,h);if(stroke){g.strokeStyle=stroke;g.lineWidth=4;g.strokeRect(x,y,w,h)}}
- function timber(x,y,w,h){rect(x,y,w,h,'#cc9965',wood);for(let i=1;i<h/50;i++)rect(x,y+i*50,w,3,'#ac7548')}
+ function timber(x,y,w,h){
+ rect(x,y,w,h,'#cc9965',wood);
+ g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+ for(let j=0;j<h;j+=258)g.drawImage(bg,334,669,868,262,x,y+j,w,258);
+ const shade=g.createLinearGradient(x,y,x,y+h);shade.addColorStop(0,'#2d1209aa');shade.addColorStop(.38,'#f9c17321');shade.addColorStop(1,'#48210545');rect(x,y,w,h,shade);g.restore()
+ }
  function label(x,y,s,c=pine){g.font='600 40px Archivo';g.textAlign='center';g.fillStyle=c;g.fillText(s,x,y)}
- rect(0,0,W,H,'#f3eddf');
+ const wash=g.createLinearGradient(0,0,0,H);wash.addColorStop(0,'#eee4d0');wash.addColorStop(1,'#d7c6ab');rect(0,0,W,H,wash);
+ if(v!==3){g.save();g.fillStyle='#45241039';g.shadowColor='#50290b66';g.shadowBlur=42;g.beginPath();g.ellipse(768,v===1?909:866,v===1?427:584,27,0,0,2*Math.PI);g.fill();g.restore()}
  if(v===1){
  timber(388,105,760,798);rect(356,73,824,36,edge);rect(380,105,18,798,wood);rect(1138,105,18,798,wood);
- rect(443,112,650,445,'#593d2e',edge);rect(443,114,650,32,'#443126');rect(418,553,700,25,'#b67745',edge);
+ rect(443,112,650,445,'#593d2e',edge);g.drawImage(bg,364,366,808,262,443,112,650,445);rect(443,114,650,32,'#443126');rect(418,553,700,25,'#b67745',edge);
  }else if(v===2){
  timber(230,85,1073,777);rect(217,70,1099,30,edge);rect(216,85,22,777,wood);rect(1292,85,22,777,wood);
- for(let y of [325,525,725]){rect(335,y,359,20,edge);rect(351,y+20,12,35,edge);rect(663,y+20,12,35,edge)}
- rect(973,226,259,636,'#986035',edge);rect(994,246,217,594,'#b67843',wood);rect(1000,514,50,12,'#42342b');
- rect(945,864,315,133,'#a69b84','#675e50');label(510,178,'Estantes');label(1100,174,'Acceso')
+ for(let y of [325,525,725]){g.save();g.shadowColor='#321e0cba';g.shadowBlur=24;g.shadowOffsetY=18;rect(335,y,359,23,edge);g.restore();rect(331,y-7,367,9,'#ffd289');rect(351,y+20,12,35,edge);rect(663,y+20,12,35,edge)}
+ rect(973,226,259,636,'#986035',edge);timber(994,246,217,594);rect(990,246,12,594,wood);rect(1203,246,12,594,wood);rect(1000,514,50,12,'#42342b');
+ rect(945,864,315,133,'#a69b84','#675e50');label(510,178,'Estantes','#fff6db');label(1100,174,'Acceso','#fff6db')
  }else{
  const u=scales[3],w=290*u,h=200*u,l=(W-w)/2,e=113*u;
- rect(l-e,260,e,420,'#d7b087',wood);rect(l+w,260,e,420,'#d7b087',wood);
+ timber(l-e,260,e,420);timber(l+w,260,e,420);
  rect(l,218,w,h,'#fffaf0',pine);rect(l,218,w,17,pine);rect(l,218,14,h,pine);rect(l+w-14,218,14,h,pine);rect(l,218+h-20,w,20,wood);
- label(768,158,'Trasera');label(768,854,'Frente');label(768,466,'5,80 m²');label(768,520,'Exterior')
+ label(768,158,'Trasera');label(768,854,'Frente');label(768,305,'Exterior · 5,80 m²')
  }}
 function markings(g,v){
  function line(x1,y1,x2,y2,s){
@@ -87,7 +216,7 @@ function markings(g,v){
  }else if(v===1){
  h(388,963,760,'200 cm');vert(1240,105,798,'210 cm');h(443,332,650,'171 cm');vert(994,112,445,'117 cm')
  }else if(v===2){
- h(335,268,359,'97 cm');vert(128,85,777,'210 cm');vert(1364,226,636,'172 cm');h(973,788,259,'70 cm');vert(1364,864,133,'36 cm');g.save();g.textAlign='center';g.fillStyle='#153e31';g.font='700 41px Archivo';g.fillText('Fondo 20 cm',515,826);g.restore()
+ h(335,268,359,'97 cm');vert(128,85,777,'210 cm');vert(1364,226,636,'172 cm');h(973,788,259,'70 cm');vert(1364,864,133,'36 cm');g.save();g.textAlign='center';g.fillStyle='#fff6db';g.font='700 41px Archivo';g.fillText('Fondo 20 cm',515,826);g.restore()
  }else{
  h(403,956,730,'290 cm');vert(1476,218,504,'200 cm');h(118,732,285,'113 cm');h(1133,732,285,'113 cm')
  }}
@@ -106,31 +235,29 @@ function comparison(a,z){
  const [,v,w,h,k]=zones[z],lines=metrics(a,z),warning=lines.some(l=>l[0]===false),pending=lines.some(l=>l[0]==null);
  let msg=z===11?'La ficha indica 36 cm para el escalón. Comprueba en la caseta su orientación y deja libre el acceso.':z===14?'Perímetro del cuerpo de la caseta sin salientes. Deja margen para las esquinas.':k==='line'?'Para luces o guirnaldas, añade margen para la caída y la fijación.':k==='roof'?'Rectángulo centrado, con la base apoyada en la del triángulo.':z===12?'El tamaño exterior no indica el espacio interior libre.':z===9?'Mide también la separación entre baldas y comprueba la carga.':z===2?'La cota de 91,3 cm mide la altura de la barra. Comprueba la superficie útil.':'Medidas sin giro, herrajes ni otros objetos.';
  if(a.w*scales[v]>W||(v===3?a.d:a.h)*scales[v]>H)msg+=' El dibujo se recorta al superar la vista.';
- return '<div class="checkResult '+(warning?'warn':'')+'"><strong>'+zones[z][0]+' · '+fmt(w)+(h?' × '+fmt(h):'')+' cm</strong>'+lines.map(l=>'<span>'+l[1]+'</span>').join('')+'<small>'+msg+'</small></div>'
+ return '<div class="checkResult '+(warning?'warn':pending?'pending':'')+'"><strong>'+summaryFit(a,z).label+' · '+zones[z][0]+' · '+fmt(w)+(h?' × '+fmt(h):'')+' cm</strong>'+lines.map(l=>'<span>'+l[1]+'</span>').join('')+'<small>'+msg+'</small></div>'
 }
 function options(z){return zones.map(([n,v,w,h],j)=>'<option value="'+j+'" '+(j===z?'selected':'')+'>'+views[v]+' · '+n+' ('+fmt(w)+(h?' × '+fmt(h):'')+' cm)</option>').join('')}
-function changeZone(a,z){
+function changeZone(a,z){let prev=zoneOf(a);resetZoom();
  if(viewOf(a)!==zones[z][1]){a.v=zones[z][1];a.x=768;a.y=493}
- if(a.t===11&&!items().includes(a)){
- let pts=[[768,470],[768,779],[768,805],[497,159],[768,175],[768,236],[768,362],[768,735],[768,132],[515,325-size(a)[1]/2],[1102,478],[1079,930],[768,595],[255,467]];
- [a.x,a.y]=pts[z]||[768,493];a.y=clamp(a.y,0,H)}
+ if(!items().includes(a)||prev!==z)spot(a,z);
  a.z=z;view=viewOf(a)
 }
 function compare(z,fresh=false){
  let a=fresh?null:active();
  modal(a?'Comparar '+a.n:'Comprobar un producto',
- '<p class="sub">Copia las medidas de la tienda. Para luces, elige un tramo y escribe su longitud. Cada pieza se coloca en una sola vista.</p><label>Zona<select id="zone">'+options(z)+'</select></label><div class="row"><label>Unidad<select id="unit"><option value="1">cm</option><option value="100">m</option><option value="0.1">mm</option></select></label><label>Ancho / largo<input inputmode="decimal" id="cw" placeholder="0"></label><label>Alto<input inputmode="decimal" id="ch" placeholder="—"></label><label>Fondo<input inputmode="decimal" id="cd" placeholder="—"></label></div><div id="match" aria-live="polite"></div><label>Producto<input maxlength="70" id="cn" placeholder="Ej. Guirnalda de eucalipto" value="'+esc(a?.n)+'"></label><label>Enlace de cualquier tienda<input type="url" maxlength="1600" id="cu" placeholder="https://…" value="'+esc(a?.u)+'"></label><label>Precio (€)<input type="number" step=".01" min="0" max="100000" id="cp" placeholder="Pendiente" value="'+(a?.p??'')+'"></label><p class="sub" id="error"></p><button class="primary wide" id="place">'+(a?'Aplicar y ver en su zona':'Añadir al diseño')+'</button>');
- if(a){let b=document.createElement('button');b.className='line wide';b.id='newCheck';b.textContent='Comparar otro producto sin cambiar este';b.onclick=()=>compare(+$('zone').value,true);$('form').prepend(b)}
+ '<p class="sub">Elige dónde lo pondrías y copia las medidas de la tienda.</p><label>Zona<select id="zone">'+options(z)+'</select></label><div class="row"><label>Unidad<select id="unit"><option value="1">cm</option><option value="100">m</option><option value="0.1">mm</option></select></label><label>Ancho / largo<input inputmode="decimal" id="cw" placeholder="0"></label><label>Alto<input inputmode="decimal" id="ch" placeholder="—"></label><label>Fondo<input inputmode="decimal" id="cd" placeholder="—"></label></div><div id="match" aria-live="polite"></div><details id="shopInfo"><summary>Nombre, enlace y precio (opcional)</summary><label>Producto<input maxlength="70" id="cn" placeholder="Ej. Guirnalda de eucalipto" value="'+esc(a?.n)+'"></label><label>Enlace de cualquier tienda<input type="url" maxlength="1600" id="cu" placeholder="https://…" value="'+esc(a?.u)+'"></label><label>Precio (€)<input inputmode="decimal" type="number" step=".01" min="0" max="100000" id="cp" placeholder="Pendiente" value="'+(a?.p??'')+'"></label></details><p class="sub" id="error"></p><button class="primary wide" id="place">'+(a?'Aplicar y ver en su zona':'Añadir al diseño')+'</button>');
+ if(a){let b=document.createElement('button');b.className='line wide';b.id='newCheck';b.textContent='Comparar otro producto sin cambiar este';b.onclick=()=>compare(+$('zone').value,true);$('form').append(b)}
  let unit=1,keys=['w','h','d'],read=k=>$('c'+k).value.trim(),parse=k=>read(k)===''?null:Math.round(Number(read(k).replace(',','.'))*unit*100)/100;
  for(let k of keys)$('c'+k).value=a?.[k]??'';
  function update(){let m={w:parse('w'),h:parse('h'),d:parse('d')};let invalid=keys.some(k=>m[k]!=null&&(!(m[k]>=.1)||m[k]>5000));$('match').innerHTML=invalid?'<p>Usa números entre 0,1 y 5.000 cm.</p>':(m.w||(+$('zone').value===11&&m.h))?comparison(m,+$('zone').value):'<p>Introduce el ancho o largo para comparar. Para el escalón usa el alto.</p>';
  $('place').disabled=invalid||!m.w;$('place').title=m.w?'':'Para colocarlo indica también el ancho';return m}
  $('unit').onchange=()=>{let prev=unit;unit=+$('unit').value;for(let k of keys)if(read(k))$('c'+k).value=Number((Number(read(k).replace(',','.'))*prev/unit).toFixed(5));update()};
  $('zone').onchange=update;for(let k of keys)$('c'+k).oninput=update;update();
- $('place').onclick=()=>{let data=update();if($('place').disabled||!$('cp').reportValidity())return;if($('cu').value&&!url($('cu').value)){$('error').textContent='Usa un enlace completo con https://';return}
+ $('place').onclick=()=>{let data=update();if($('place').disabled)return;if(!$('cp').validity.valid){$('shopInfo').open=true;$('cp').reportValidity();return};if($('cu').value&&!url($('cu').value)){$('shopInfo').open=true;$('error').textContent='Usa un enlace completo con https://';return}
  if(!a&&items().length>=80){$('error').textContent='Ya hay 80 piezas en el diseño.';return}
  let it=a||piece(11);record();Object.assign(it,data,{n:$('cn').value.trim()||'Producto',u:url($('cu').value),p:$('cp').value===''?null:+$('cp').value});changeZone(it,+$('zone').value);
- if(!a){items().push(it);idx=items().length-1}mode='edit';closeModal();refresh();select(idx)
+ if(!a){items().push(it);idx=items().length-1}trial=null;mode='edit';closeModal();refresh();select(idx)
  }
 }
 function allViews(){
@@ -154,7 +281,7 @@ function guide(){
 
 const photos=new Map(),previews=[],key='ryg.caseta.v1';
 function piece(t,x=768,y=493,w=types[t][1],r=0){return {t,x,y,w,r,n:types[t][0],p:types[t][4]??null,u:types[t][5]||'',txt:t===10?'Raíz y Grano':'',photo:''}}
-function initial(){return [piece(0,766,316),piece(9,770,338),piece(1,768,192,50),piece(2,439,400,28,-10),piece(2,1092,400,28,10),piece(4,336,318,33),piece(4,1199,318,33),piece(3,405,558,36),piece(6,512,589,33),piece(5,1110,574,23),piece(10,768,790,119)]}
+function initial(){return [piece(0,766,316),piece(9,770,338),piece(1,768,192,50),piece(2,439,400,28,-10),piece(2,1092,400,28,10),piece(4,336,318,33),piece(4,1199,318,33),piece(3,405,558,36),piece(6,512,589,33),piece(5,1110,574,23),piece(10,768,790,119)].map(a=>{if(a.t===1)a.z=5;if(a.t===10)a.z=2;return a})}
 let project={items:initial(),limit:null},idx=-1,mode='catalog',past=[],future=[],measures=true,drag,timer;
 const clone=x=>JSON.parse(JSON.stringify(x)),items=()=>project.items,active=()=>items()[idx];
 function toast(s){clearTimeout(timer);$('notice').hidden=false;$('notice').textContent=s;timer=setTimeout(()=>$('notice').hidden=true,3600)}
@@ -165,11 +292,11 @@ function clean(raw){
  let t=Number.isInteger(a.t)&&types[a.t]?a.t:11,v=Number.isInteger(a.v)&&views[a.v]?a.v:0,z=Number.isInteger(a.z)&&zones[a.z]?.[1]===v?a.z:undefined;
  return {t,v,z,h:a.h?clamp(a.h,.1,5000):null,d:a.d?clamp(a.d,.1,5000):null,x:clamp(a.x,0,W),y:clamp(a.y,0,H),r:clamp(a.r,-180,180),w:clamp(a.w,.1,5000),n:String(a.n||types[t][0]).slice(0,70),p:a.p==null?null:clamp(a.p,0,1e5),u:url(a.u),txt:String(a.txt||'').slice(0,32),photo:typeof a.photo==='string'&&a.photo.length<800000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a.photo)?a.photo:''}
  })}}
-function save(){try{localStorage.setItem(key,JSON.stringify(project));$('save').textContent='Guardado en este dispositivo'}catch{$('save').textContent='Sin guardar · descarga el diseño'}}
+function save(){try{localStorage.setItem(key,JSON.stringify(project));$('save').textContent=phoneMode.matches?'Guardado en este móvil':'Guardado en este dispositivo'}catch{$('save').textContent='Sin guardar · descarga el diseño'}}
 function record(prev=clone(project)){past.push(prev);if(past.length>30)past.shift();future=[]}
 function refresh(){save();draw();cost();panel()}
-function select(i){idx=i;if(active())view=viewOf(active());mode=i<0?'catalog':'edit';draw();panel();if(innerWidth<=760&&i>=0)window.scrollTo(0,document.querySelector('header').offsetHeight+20)}
-function moveHistory(a,b){if(!a.length)return;b.push(project);project=a.pop();idx=-1;mode='catalog';refresh()}
+function select(i){trial=null;if(i>=0&&items()[i]&&viewOf(items()[i])!==view)resetZoom();setExpanded(false);idx=i;if(active())view=viewOf(active());mode=i<0?'catalog':'edit';draw();panel()}
+function moveHistory(a,b){if(!a.length)return;trial=null;setExpanded(false);b.push(project);project=a.pop();idx=-1;mode='catalog';refresh()}
 function photo(a){if(!a.photo)return;if(!photos.has(a.photo)){const i=img(a.photo);i.onload=()=>{draw();if(mode==='list')panel()};photos.set(a.photo,i)}return photos.get(a.photo)}
 function size(a){let v=viewOf(a),u=scales[v],w=a.w*u,i=photo(a),c=types[a.t][2];
  if(v===3)return [w,a.d?a.d*u:54];
@@ -184,44 +311,182 @@ function paint(g,a,w,h){
  if((a.txt||t===11&&!a.photo)&&!i){g.font='700 '+Math.min(h*.66,w*(t===7?.108:.106))+'px Playfair, Georgia';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff5df';g.fillText(a.txt||a.n,w*(t===10?.582:.5),h*.49,w*(t===10?.68:.8))}
  g.restore()
 }
+function showSpace(g,a){
+ const z=zoneOf(a),rects={0:[350,337,836,298],1:[298,291,940,662],2:[298,637,940,316],6:[443,112,650,445],7:[388,105,760,798],10:[973,226,259,636],12:[403,218,730,504]};
+ const paths={3:[[298,291],[768,74]],4:[[298,291],[768,74],[1238,291]],5:[[298,291],[768,74],[1238,291],[298,291]],8:[[388,105],[1148,105]],9:[[335,325],[694,325]],13:[[118,680],[403,680]],15:[[298,318],[1238,318]],16:[[350,337],[1186,337]],17:[[443,112],[1093,112]]};
+ if(z===9){let contact=a.y+size(a)[1]/2,y=[325,525,725].sort((a,b)=>Math.abs(a-contact)-Math.abs(b-contact))[0];paths[9]=[[335,y],[694,y]]}
+ g.save();g.beginPath();
+ if(rects[z])g.rect(...rects[z]);
+ else if(paths[z])paths[z].forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));
+ else {g.restore();return}
+ g.lineJoin='round';g.lineCap='round';g.lineWidth=11;g.strokeStyle='#25160965';g.stroke();
+ g.lineWidth=6;g.strokeStyle='#fffcec';g.setLineDash([17,16]);g.stroke();
+ if(rects[z]||z===5){g.fillStyle='#ffe9ae19';g.fill()}
+ g.restore()
+}
+
 function draw(show=true){
- if(!bg.naturalWidth||!sheet.naturalWidth)return;frame(ctx,view);tabs();
- items().forEach((a,j)=>{if(viewOf(a)!==view)return;let [w,h]=size(a);ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.r*Math.PI/180);ctx.shadowColor='#210f074a';ctx.shadowBlur=7;ctx.shadowOffsetY=5;if(view===3){
+ if(!bg.naturalWidth||!sheet.naturalWidth)return;frame(ctx,view);if(!drag)tabs();
+ if(show&&active())showSpace(ctx,trial||active());
+ const order=items().map((_,i)=>i);
+ if(show&&active()){order.splice(idx,1);order.push(idx)}
+ order.forEach(j=>{let a=show&&trial&&j===idx?trial:items()[j];if(viewOf(a)!==view)return;let [w,h]=size(a);ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.r*Math.PI/180);ctx.shadowColor='#210f074a';ctx.shadowBlur=7;ctx.shadowOffsetY=5;if(view===3){
  ctx.save();ctx.fillStyle='#28573d99';ctx.fillRect(-w/2,-h/2,w,h);ctx.strokeStyle='#174632';ctx.lineWidth=4;if(!a.d)ctx.setLineDash([12,6]);ctx.strokeRect(-w/2,-h/2,w,h);ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 '+Math.min(38,h*.64)+'px Archivo';ctx.fillText(a.d?a.n:'¿Fondo?',0,0,w*.95);ctx.restore()
- }else paint(ctx,a,w,h);if(j===idx&&show){ctx.shadowColor='transparent';ctx.strokeStyle='#fff8e9';ctx.lineWidth=5;ctx.strokeRect(-w/2-6,-h/2-6,w+12,h+12);ctx.setLineDash([12,9]);ctx.strokeStyle='#1f513f';ctx.lineWidth=3;ctx.strokeRect(-w/2-6,-h/2-6,w+12,h+12)}ctx.restore()});
- if(measures&&show)markings(ctx,view);
+ }else paint(ctx,a,w,h);if(j===idx&&show){ctx.shadowColor='transparent';ctx.strokeStyle='#fff8e9';ctx.lineWidth=5;ctx.strokeRect(-w/2-6,-h/2-6,w+12,h+12);ctx.setLineDash([12,9]);ctx.strokeStyle=summaryFit(a,zoneOf(a)).status==='bad'?'#af341b':'#1f513f';ctx.lineWidth=4;ctx.strokeRect(-w/2-6,-h/2-6,w+12,h+12)}ctx.restore()});
+ if(measures&&show&&!drag&&!active())markings(ctx,view);
  $('undo').disabled=!past.length;$('redo').disabled=!future.length;
 }
 function preview(t){let c=document.createElement('canvas');c.width=260;c.height=210;let g=c.getContext('2d'),a=piece(t),[w,h]=size(a),f=Math.min(226/w,178/h);g.translate(130,105);if(t===9){g.fillStyle='#365443';g.fillRect(-130,-105,260,210)}paint(g,a,w*f,h*f);return c.toDataURL('image/webp',.84)}
+// El zoom transforma la vista, nunca las medidas guardadas ni las descargas.
+const phoneMode=matchMedia('(max-width:760px), (max-width:960px) and (max-height:520px)');
+const stage=$('stage'), touches=new Map();
+let zoomLevel=1,shiftX=0,shiftY=0,pinch=null,pan=null,renderFrame=0;
+function setExpanded(open){
+ open=phoneMode.matches&&open;
+ document.body.classList.toggle('expanded',open);
+ $('expand').setAttribute('aria-expanded',open);
+ $('expand').setAttribute('aria-label',open?'Volver a la caseta':'Ampliar panel');
+}
+$('expand').onclick=()=>setExpanded(!document.body.classList.contains('expanded'));
+$('files').onclick=()=>$('designs').click();
+function applyZoom(z,x,y){
+ zoomLevel=clamp(z,1,3);
+ shiftX=clamp(x,stage.clientWidth*(1-zoomLevel),0);
+ shiftY=clamp(y,stage.clientHeight*(1-zoomLevel),0);
+ board.style.transform=zoomLevel>1?'translate('+shiftX+'px,'+shiftY+'px) scale('+zoomLevel+')':'';
+ const on=zoomLevel>1;
+ if(on!==($('zoom').getAttribute('aria-pressed')==='true')){
+ $('zoom').innerHTML=icon(on?'shrink':'zoom');
+ $('zoom').setAttribute('aria-pressed',on);
+ $('zoom').setAttribute('aria-label',on?'Restablecer zoom':'Ampliar caseta');
+ }
+}
+function resetZoom(){applyZoom(1,0,0)}
+$('zoom').onclick=()=>{
+ if(zoomLevel>1)return resetZoom();
+ let a=active(),x=a?a.x/W:.5,y=a?a.y/H:.5;
+ applyZoom(2,stage.clientWidth*(.5-2*x),stage.clientHeight*(.5-2*y));
+ toast('Arrastra el fondo para moverte. Pellizca para ajustar el zoom.')
+};
+function point(e){return {x:e.clientX,y:e.clientY}}
+function fingers(){
+ const [a,b]=touches.values(),r=stage.getBoundingClientRect();
+ return {x:(a.x+b.x)/2-r.left,y:(a.y+b.y)/2-r.top,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+}
+function hit(x,y,touch){
+ const pad=touch?Math.max(28,19*W/board.getBoundingClientRect().width):28;
+ let nearest=-1,dist=Infinity;
+ const order=items().map((_,j)=>j).reverse();
+ if(active()){order.splice(order.indexOf(idx),1);order.unshift(idx)}
+ for(let j of order){
+ let a=items()[j];if(viewOf(a)!==view)continue;
+ let [w,h]=size(a),r=-a.r*Math.PI/180,X=x-a.x,Y=y-a.y;
+ let dx=Math.abs(X*Math.cos(r)-Y*Math.sin(r)),dy=Math.abs(X*Math.sin(r)+Y*Math.cos(r));
+ if(dx<=w/2&&dy<=h/2)return j;
+ if(dx<=Math.max(pad,w/2)&&dy<=Math.max(pad,h/2)&&Math.hypot(dx,dy)<dist){nearest=j;dist=Math.hypot(dx,dy)}
+ }
+ return nearest
+}
+function scheduleDraw(){
+ if(!renderFrame)renderFrame=requestAnimationFrame(()=>{renderFrame=0;draw()})
+}
+function abandonDrag(){
+ if(!drag)return;
+ const a=drag.item;
+ if(items().includes(a)){a.x=drag.oldX;a.y=drag.oldY}
+ idx=drag.oldIndex;drag=null;draw()
+}
+board.onpointerdown=e=>{
+ if(trial){toast('Pulsa Colocar aquí para moverlo en esta vista.');return}if(e.button!==0||touches.size>=2)return;
+ board.setPointerCapture(e.pointerId);touches.set(e.pointerId,point(e));
+ if(touches.size===2){
+ abandonDrag();pan=null;
+ const p=fingers();
+ pinch={...p,level:zoomLevel,u:(p.x-shiftX)/zoomLevel,v:(p.y-shiftY)/zoomLevel};return
+ }
+ const [x,y]=pos(e),k=hit(x,y,e.pointerType!=='mouse');
+ if(k<0){pan={...point(e),left:shiftX,top:shiftY,moved:false};return}
+ const a=items()[k],oldIndex=idx;idx=k;
+ drag={id:e.pointerId,item:a,oldIndex,oldX:a.x,oldY:a.y,x:x-a.x,y:y-a.y,start:point(e),moved:false};
+ draw()
+};
+board.onpointermove=e=>{
+ if(!touches.has(e.pointerId))return;touches.set(e.pointerId,point(e));
+ if(pinch){
+ if(touches.size!==2)return;
+ const p=fingers(),z=clamp(pinch.level*p.d/pinch.d,1,3);
+ applyZoom(z,p.x-pinch.u*z,p.y-pinch.v*z);return
+ }
+ if(pan){
+ let dx=e.clientX-pan.x,dy=e.clientY-pan.y;
+ if(Math.hypot(dx,dy)>4)pan.moved=true;
+ if(zoomLevel>1)applyZoom(zoomLevel,pan.left+dx,pan.top+dy);return
+ }
+ if(!drag||drag.id!==e.pointerId||drag.item!==active())return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.start.x,e.clientY-drag.start.y)<3)return;
+ drag.moved=true;let [x,y]=pos(e);
+ drag.item.x=Math.round(clamp(x-drag.x,0,W));drag.item.y=Math.round(clamp(y-drag.y,0,H));scheduleDraw()
+};
+function finishTouch(e){
+ if(!touches.delete(e.pointerId))return;
+ if(pinch){if(!touches.size){pinch=null;if(zoomLevel<1.035)resetZoom()}return}
+ if(pan){let tap=!pan.moved;pan=null;if(tap&&e.type==='pointerup')select(-1);return}
+ if(!drag)return;
+ if(e.type==='pointercancel'||drag.item!==active()){abandonDrag();return}
+ let {oldX,oldY,item}=drag;drag=null;
+ if(item.x!==oldX||item.y!==oldY){const before=clone(project);Object.assign(before.items[idx],{x:oldX,y:oldY});record(before);
+ if(view===0&&[0,2,5].includes(zoneOf(item)))item.z=item.y<290?5:item.y>675?2:0;
+ if(view===1&&[6,7].includes(zoneOf(item)))item.z=item.y>565?7:6;
+ save()}
+ select(idx)
+}
+board.onpointerup=board.onpointercancel=board.onlostpointercapture=finishTouch;
+phoneMode.addEventListener('change',()=>{setExpanded(false);resetZoom()});
+let lastWidth=innerWidth;
+window.addEventListener('resize',()=>{if(innerWidth!==lastWidth){lastWidth=innerWidth;resetZoom()}});
+function fitKeyboard(){
+ const v=window.visualViewport;
+ if(!v||!phoneMode.matches||v.scale>1.03){document.body.classList.remove('typing');return}
+ const typing=innerHeight-v.height>110;
+ document.body.classList.toggle('typing',typing);
+ document.body.style.setProperty('--visible',v.height+'px');
+ document.body.style.setProperty('--offset',v.offsetTop+'px');
+}
+window.visualViewport?.addEventListener('resize',fitKeyboard);
+window.visualViewport?.addEventListener('scroll',fitKeyboard);
+document.addEventListener('focusin',e=>{
+ if(phoneMode.matches&&e.target.matches('input:not([type=range]),select')){
+ let field=e.target;
+ setTimeout(()=>{if(field===document.activeElement&&document.body.classList.contains('typing'))field.scrollIntoView({block:'center',behavior:'instant'})},340)
+ }
+});
+
 function pos(e){let z=board.getBoundingClientRect();return [(e.clientX-z.left)*W/z.width,(e.clientY-z.top)*H/z.height]}
-board.onpointerdown=e=>{if(drag)return;let [x,y]=pos(e),k=items().findLastIndex(a=>{if(viewOf(a)!==view)return false;let [w,h]=size(a),r=-a.r*Math.PI/180,X=x-a.x,Y=y-a.y;return Math.abs(X*Math.cos(r)-Y*Math.sin(r))<=Math.max(28,w/2)&&Math.abs(X*Math.sin(r)+Y*Math.cos(r))<=Math.max(28,h/2)});idx=k;draw();if(k<0){select(-1);return}board.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:x-active().x,y:y-active().y,before:clone(project)}};
-board.onpointermove=e=>{if(drag?.id!==e.pointerId)return;let [x,y]=pos(e);active().x=Math.round(clamp(x-drag.x,0,W));active().y=Math.round(clamp(y-drag.y,0,H));draw()};
-board.onlostpointercapture=()=>{if(!drag)return;if(JSON.stringify(project)!==JSON.stringify(drag.before)){record(drag.before);save()}drag=null;select(idx)};
-board.onkeydown=e=>{if(!active())return;let dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!dir)return;e.preventDefault();record();let a=active(),k=e.shiftKey?16:3;a.x=clamp(a.x+dir[0]*k,0,W);a.y=clamp(a.y+dir[1]*k,0,H);draw();save()};
-function add(a){a.v??=view;if(items().length>=80)return toast('Máximo de 80 piezas por diseño');record();items().push(a);save();cost();select(items().length-1)}
+board.onkeydown=e=>{if(trial||!active())return;let dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!dir)return;e.preventDefault();record();let a=active(),k=e.shiftKey?16:3;a.x=clamp(a.x+dir[0]*k,0,W);a.y=clamp(a.y+dir[1]*k,0,H);draw();save()};
+function add(a){resetZoom();a.v??=view;if(a.z==null&&a.x===768&&a.y===493){if(!view&&[1,2].includes(a.t))a.z=5;spot(a,zoneOf(a))}if(items().length>=80)return toast('Máximo de 80 piezas por diseño');record();items().push(a);save();cost();select(items().length-1)}
 function cost(){let n=items().filter(a=>a.p==null).length,v=items().reduce((s,a)=>s+(a.p||0),0),l=project.limit;$('sum').textContent=money(v);$('count').textContent=items().length;$('budget').textContent=l===null?'Fijar presupuesto':'Límite '+money(l);$('bar').hidden=l===null;$('bar').className=l!=null&&v>l?'over':'';$('bar').firstChild.style.width=Math.min(100,l?v/l*100:v?100:0)+'%';$('missing').textContent=[n?n+' sin precio':'',l!=null?(v>l?'Exceso ':'Quedan ')+money(Math.abs(l-v)):''].filter(Boolean).join(' · ')||'Sin portes'}
 const link=(v,n)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(v)+'">'+esc(n)+icon('out')+'</a>';
 function panel(){
- let p=$('panel');p.scrollTop=0;for(let id of ['catalog','list'])$(id).setAttribute('aria-pressed',mode===id);
- if(mode==='catalog'){p.innerHTML='<button id="new" class="add">'+icon('plus')+'Añadir un producto</button><div class="grid">'+types.slice(0,11).map(([name],t)=>'<button data-type="'+t+'" class="tile"><img alt="" src="'+previews[t]+'"><span>'+name+'</span></button>').join('')+'</div><p class="sub">Elige una pieza para colocarla y buscar opciones en Amazon, IKEA o Leroy Merlin.</p>';$('new').onclick=()=>add(piece(11));p.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>add(piece(+b.dataset.type)));return}
+ let p=$('panel');p.scrollTop=0;p.scrollLeft=0;p.dataset.mode=mode;for(let id of ['catalog','list'])$(id).setAttribute('aria-pressed',mode===id);
+ if(mode==='catalog'){p.innerHTML='<button id="new" class="add">'+icon('plus')+'Mi producto</button><div class="grid">'+types.slice(0,11).map(([name],t)=>'<button data-type="'+t+'" class="tile"><img alt="" src="'+previews[t]+'"><span>'+name+'</span></button>').join('')+'</div><p class="sub">Elige una pieza para colocarla y buscar opciones en Amazon, IKEA o Leroy Merlin.</p>';$('new').onclick=()=>add({...piece(11),n:'Mi producto'});p.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>add(piece(+b.dataset.type)));return}
  if(mode==='list'){p.innerHTML='<h3>Lista de compra</h3><p class="sub">Una unidad por pieza. Revisa los lotes, el envío y la entrega antes del 19 de diciembre.</p>'+items().map((a,i)=>'<div class="item"><button data-i="'+i+'"><img class="prev" alt="" src="'+(a.photo||previews[a.t])+'"><span>'+esc(a.n)+'<small>'+views[viewOf(a)]+' · '+fmt(a.w)+(a.h?' × '+fmt(a.h):'')+' cm'+(a.d?' · fondo '+fmt(a.d)+' cm':'')+' · '+(a.u?esc(new URL(a.u).hostname):'Sin tienda')+'</small></span></button><b>'+(a.p==null?'Pendiente':money(a.p))+'</b>'+(a.u?link(a.u,'Ver'):'')+'</div>').join('')+'<button class="wide line" id="csv">'+icon('down')+'Descargar lista CSV</button>';p.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>select(+b.dataset.i));$('csv').onclick=csv;return}
- let a=active(),t=types[a.t];p.innerHTML='<div class="row"><button id="back" class="flat">'+icon('back')+'Adornos</button><button class="flat" id="dup">'+icon('copy')+'Duplicar</button></div><div class="item"><img class="prev" src="'+(a.photo||previews[a.t])+'" alt=""><div class="editname"><b>'+t[0]+'</b><span><small>'+(a.u===t[5]?t[6]+' · precio orientativo':'Ajusta el tamaño y el producto')+'</small></span></div></div><label>Nombre<input id="name" maxlength="70" value="'+esc(a.n)+'"></label>'+(a.t===7||a.t===10?'<label>Texto visible<input id="caption" maxlength="32" value="'+esc(a.txt)+'"></label>':'')+'<div class="half"><label>Ancho (cm)<input id="cm" type="number" min="0.1" max="5000" step=".01" value="'+a.w+'"></label><label>Precio unitario (€)<input type="number" id="price" step="0.01" min="0" placeholder="Pendiente" value="'+(a.p??'')+'"></label></div><button id="fitButton" class="wide line">Comparar medidas</button><div id="fit"></div><label>Giro <output id="deg">'+a.r+'°</output><input id="angle" type="range" min="-180" max="180" value="'+a.r+'"></label><div class="row wrap"><button class="line" id="photo">Usar mi foto</button><button id="front" class="flat">Traer al frente</button></div><input hidden type="file" id="pick" accept="image/*"><label>Enlace del producto<input type="url" id="url" placeholder="https://…" maxlength="1600" value="'+esc(a.u)+'"></label><div id="shops"></div><small>El precio se introduce a mano. Comprueba las medidas y el uso en exterior.</small><div class="row separator"><button class="flat danger" id="remove">'+icon('bin')+'Quitar</button><button id="done" class="primary">Listo</button></div>';
+ let a=active(),t=types[a.t];p.innerHTML='<div class="row"><button id="back" class="flat">'+icon('back')+'Adornos</button><button class="flat" id="dup">'+icon('copy')+'Duplicar</button></div><div class="item"><img class="prev" src="'+(a.photo||previews[a.t])+'" alt=""><div class="editname"><b>'+t[0]+'</b><span><small>'+(a.u===t[5]?t[6]+' · precio orientativo':'Ajusta el tamaño y el producto')+'</small></span></div></div><label>Nombre<input id="name" maxlength="70" value="'+esc(a.n)+'"></label>'+(a.t===7||a.t===10?'<label>Texto visible<input id="caption" maxlength="32" value="'+esc(a.txt)+'"></label>':'')+'<div class="half"><label>Ancho (cm)<input id="cm" inputmode="decimal" type="number" min="0.1" max="5000" step=".01" value="'+a.w+'"></label><label>Precio unitario (€)<input inputmode="decimal" type="number" id="price" step="0.01" min="0" placeholder="Pendiente" value="'+(a.p??'')+'"></label></div><button id="fitButton" class="wide line">Comparar medidas</button><div id="fit"></div><label>Giro <output id="deg">'+a.r+'°</output><input id="angle" type="range" min="-180" max="180" value="'+a.r+'"></label><div class="row wrap"><button class="line" id="photo">Usar mi foto</button><button id="front" class="flat">Traer al frente</button></div><input hidden type="file" id="pick" accept="image/*"><label>Enlace del producto<input type="url" id="url" placeholder="https://…" maxlength="1600" value="'+esc(a.u)+'"></label><div id="shops"></div><small>El precio se introduce a mano. Comprueba las medidas y el uso en exterior.</small><div class="row separator"><button class="flat danger" id="remove">'+icon('bin')+'Quitar</button><button id="done" class="primary">Listo</button></div>';
  function shops(){let q=encodeURIComponent(a.n===t[0]?t[3]:a.n);$('shops').innerHTML=(a.u?link(a.u,'Abrir '+new URL(a.u).hostname):$('url').value?'<small>Usa un enlace completo con https://</small>':'')+'<div class="links">'+link('https://www.amazon.es/s?k='+q,'Amazon')+link('https://www.ikea.com/es/es/search/?q='+q,'IKEA')+link('https://www.leroymerlin.es/search?q='+q,'Leroy Merlin')+'</div>'}
  if(a.t===11&&!a.photo){
  let pick=document.createElement('label');pick.innerHTML='Usar como referencia visual<select id="style"><option value="">Foto propia o etiqueta</option>'+types.slice(0,11).map(([v],i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select>';
- $('name').parentElement.after(pick);$('style').onchange=e=>{if(!e.target.value)return;record();a.t=+e.target.value;if(a.n==='Foto propia')a.n=types[a.t][0];refresh()}}
+ $('name').parentElement.after(pick);$('style').onchange=e=>{if(!e.target.value)return;record();a.t=+e.target.value;if(a.n==='Foto propia'||a.n==='Producto'||a.n==='Mi producto')a.n=types[a.t][0];refresh()}}
  const fit=()=>{$('fit').innerHTML=comparison(a,zoneOf(a))};fit();$('fitButton').onclick=()=>compare(zoneOf(a));
  shops();$('back').onclick=$('done').onclick=()=>select(-1);$('dup').onclick=()=>add({...a,x:clamp(a.x+70,0,W),y:clamp(a.y+32,0,H)});
- $('remove').onclick=()=>{record();items().splice(idx,1);idx=-1;mode='catalog';refresh()};
+ $('remove').onclick=()=>{record();items().splice(idx,1);setExpanded(false);idx=-1;mode='catalog';refresh()};
  $('front').onclick=()=>{record();items().push(...items().splice(idx,1));idx=items().length-1;refresh()};
  for(let [id,k] of [['name','n'],['price','p'],['angle','r'],['cm','w'],['url','u'],['caption','txt']]){
  let f=$(id);if(!f)continue;let changed=false;f.oninput=()=>{if(!changed){record();changed=true}let v=f.value;a[k]=k==='r'?+v:k==='w'?clamp(v,.1,5000):k==='p'?(v===''?null:Math.round(clamp(v,0,1e5)*100)/100):k==='u'?url(v):v;$('deg').textContent=a.r+'°';draw();save();cost();if(id==='cm')fit();if(id==='url'||id==='name')shops()};f.onchange=()=>{changed=false;if(k==='w'||k==='p')f.value=a[k]??''}}
- $('photo').onclick=()=>$('pick').click();$('pick').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let src=URL.createObjectURL(f),i=img(src);await i.decode();URL.revokeObjectURL(src);let c=document.createElement('canvas'),s=Math.min(1,520/Math.max(i.width,i.height));c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);let data=c.toDataURL('image/webp',.85);if(data.length>790000)data=c.toDataURL('image/jpeg',.8);if(!items().includes(a))return;record();a.photo=data;refresh()}catch{toast('Prueba con una foto JPG o PNG más pequeña.')}};
+ $('photo').onclick=()=>$('pick').click();$('pick').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let src=URL.createObjectURL(f),i=img(src);await i.decode();URL.revokeObjectURL(src);let c=document.createElement('canvas'),s=Math.min(1,520/Math.max(i.width,i.height));c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);let data=c.toDataURL('image/webp',.85);if(data.length>790000)data=c.toDataURL('image/jpeg',.8);if(!items().includes(a))return;record();a.photo=data;refresh()}catch{toast('Prueba con una foto JPG o PNG más pequeña.')}};decoratePanel(a);
 }
-function modal(title,html){$('title').textContent=title;$('form').innerHTML=html;if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0}
+function modal(title,html){$('title').textContent=title;$('form').innerHTML=html;if(!$('dialog').open)$('dialog').showModal();$('close').focus({preventScroll:true});$('dialog').scrollTop=0}
 function closeModal(){$('dialog').close()}
 $('close').onclick=closeModal;
-$('catalog').onclick=()=>select(-1);$('list').onclick=$('total').onclick=()=>{idx=-1;mode='list';draw();panel()};
+$('catalog').onclick=()=>select(-1);$('list').onclick=$('total').onclick=()=>{trial=null;idx=-1;mode='list';setExpanded(true);draw();panel()};
 $('undo').onclick=()=>moveHistory(past,future);$('redo').onclick=()=>moveHistory(future,past);
 $('measure').onclick=()=>{measures=!measures;$('measure').setAttribute('aria-pressed',measures);draw()};
 document.querySelectorAll('#views button').forEach((b,i)=>b.onclick=()=>switchView(i));
@@ -232,7 +497,7 @@ function file(name,blob){let a=document.createElement('a');a.href=URL.createObje
 function csv(){let rows=[['Adorno','Vista','Zona de referencia','Ancho o largo (cm)','Alto (cm)','Fondo (cm)','Precio (€)','Enlace'],...items().map(a=>[a.n,views[viewOf(a)],zones[zoneOf(a)][0],...[a.w,a.h,a.d].map(n=>n?String(n).replace('.',','):''),a.p==null?'Pendiente':a.p.toFixed(2).replace('.',','),a.u]),['Total conocido','','','','','',items().reduce((s,a)=>s+(a.p||0),0).toFixed(2).replace('.',','),'']];let t=rows.map(row=>row.map(v=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":'')+String(v).replaceAll('"','""')+'"').join(';')).join('\r\n');file('Compra-Pozuelo.csv',new Blob(['\ufeff'+t],{type:'text/csv;charset=utf-8'}))}
 const stamp=()=>new Date().toISOString().slice(0,16).replace(/:/g,'-');
 function backup(){file('Caseta-'+stamp()+'.json',new Blob([JSON.stringify(project)],{type:'application/json'}))}
-function incoming(p){modal('Abrir diseño','<p>Se abrirá una copia con '+p.items.length+' piezas en este navegador. Puedes descargar tu diseño actual antes de sustituirlo o recuperarlo con Deshacer.</p><button class="line wide" id="old">Descargar el actual</button><button class="primary wide" id="load">Abrir la copia</button>');$('old').onclick=backup;$('load').onclick=()=>{record();project=p;view=p.items.length?viewOf(p.items[0]):0;idx=-1;mode='catalog';closeModal();refresh()}}
+function incoming(p){modal('Abrir diseño','<p>Se abrirá una copia con '+p.items.length+' piezas en este navegador. Puedes descargar tu diseño actual antes de sustituirlo o recuperarlo con Deshacer.</p><button class="line wide" id="old">Descargar el actual</button><button class="primary wide" id="load">Abrir la copia</button>');$('old').onclick=backup;$('load').onclick=()=>{record();project=p;trial=null;resetZoom();setExpanded(false);view=p.items.length?viewOf(p.items[0]):0;idx=-1;mode='catalog';closeModal();refresh()}}
 $('designs').onclick=()=>{modal('Mis diseños','<p>El diseño actual se guarda en este navegador. Descarga una copia para conservar una versión o abrirla en otro dispositivo.</p><button class="primary wide" id="backup">Guardar una copia</button><button class="line wide" id="import">Abrir archivo de diseño</button><input id="read" type="file" accept=".json,application/json" hidden><div class="separator"><button class="wide line" id="start">Recuperar estilo natural</button><button class="wide danger" id="clear">Vaciar la caseta</button></div>');$('backup').onclick=backup;$('import').onclick=()=>$('read').click();$('read').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>16000000)throw Error();incoming(clean(JSON.parse(await f.text())))}catch{modal('Archivo no válido','<p>Elige una copia .json del editor de menos de 16 MB.</p>')}};for(let id of ['start','clear'])$(id).onclick=()=>incoming({items:id==='start'?initial():[],limit:project.limit})};
 async function makeLink(){
  if(items().some(a=>a.photo)||!window.CompressionStream)return '';
@@ -250,7 +515,7 @@ window.onhashchange=shared;
 async function init(){
  try{let s=localStorage.getItem(key);if(s){project=clean(JSON.parse(s));if(items().length)view=viewOf(items()[0])}}catch{}
  await Promise.all([bg.decode(),sheet.decode(),emblem.decode(),document.fonts.load('700 36px Playfair').catch(()=>{}),document.fonts.load('600 18px Archivo').catch(()=>{})]);
- for(let i=0;i<types.length;i++)previews.push(preview(i));
+ previewViews();for(let i=0;i<types.length;i++)previews.push(preview(i));
  refresh();await shared()
 }
 init().catch(()=>{$('save').textContent='Error de carga';$('panel').innerHTML='<p>No se pudo abrir la caseta. Comprueba la conexión.</p><button class="line" id="reload">Volver a intentar</button>';$('reload').onclick=()=>location.reload()})
