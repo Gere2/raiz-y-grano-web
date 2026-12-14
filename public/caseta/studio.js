@@ -67,8 +67,9 @@ const tasks=[
 ];
 const taskCount=tasks.flatMap(t=>t[1]).length;
 function planFields(p){
- return {prices:priceRows.map(([,base],i)=>{const x=p.prices?.[i];return Number.isInteger(x)&&x>=0&&x<=100000?x:base}),ready:[...new Set((Array.isArray(p.ready)?p.ready:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<taskCount))]}
+ return {names:priceRows.map(([name],i)=>typeof p.names?.[i]==="string"&&Array.isArray(p.names)?p.names[i].trim().slice(0,36)||name:name),prices:priceRows.map(([,base],i)=>{const x=p.prices?.[i];return Number.isInteger(x)&&x>=0&&x<=100000?x:base}),ready:[...new Set((Array.isArray(p.ready)?p.ready:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<taskCount))]}
 }
+const productName=i=>project.names?.[i]||priceRows[i][0];
 const cash=n=>money(n/100);
 const basePrice=i=>project.prices?.[i]??priceRows[i][1],rate=(i,syrup=false)=>cash(basePrice(i)+(syrup?basePrice(14):0));
 const ink='#193e32',cream='#fff6df',clay='#a44225';
@@ -86,7 +87,7 @@ function boardArt(g,t,w,h){
  if(t===22){words('Bebidas',375,103,'Playfair');['Café','Matcha','Chai','Chocolate'].forEach((v,i)=>words(v,470+i*86,54))}
  if(t===23){words('Quiénes',378,95,'Playfair');words('somos',492,95,'Playfair');words('SPECIALTY COFFEE',607,44);words('Hecho con amor',685,48);words('Natural',748,45)}
  if(t===24){words('HAY',421,141,'Playfair');words('CAFÉ',602,165,'Playfair')}
- if(t===25){words('Para acompañar',395,70,'Playfair');for(let i=12;i<=13;i++)words(priceRows[i][0]+'   '+rate(i),547+(i-12)*139,62)}
+ if(t===25){words('Para acompañar',395,70,'Playfair');for(let i=12;i<=13;i++)words(productName(i)+'   '+rate(i),547+(i-12)*139,62)}
  g.restore()
 }
 
@@ -733,7 +734,7 @@ function add(a){resetZoom();a.v??=view;if(a.z==null&&a.x===768&&a.y===493){if(!v
 function cost(){let n=items().filter(a=>a.p==null).length,v=items().reduce((s,a)=>s+(a.p||0),0),l=project.limit;$('sum').textContent=money(v);$('count').textContent=items().length;$('budget').textContent=l===null?'Fijar presupuesto':'Límite '+money(l);$('bar').hidden=l===null;$('bar').className=l!=null&&v>l?'over':'';$('bar').firstChild.style.width=Math.min(100,l?v/l*100:v?100:0)+'%';$('missing').textContent=[n?n+' sin precio':'',l!=null?(v>l?'Exceso ':'Quedan ')+money(Math.abs(l-v)):''].filter(Boolean).join(' · ')||'Sin portes'}
 const link=(v,n)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(v)+'">'+esc(n)+icon('out')+'</a>';
 function panel(){
- let p=$('panel');p.scrollTop=0;p.scrollLeft=0;p.dataset.mode=mode;
+ let p=$('panel');p.scrollTop=0;p.scrollLeft=0;p.dataset.mode=mode;p.setAttribute('aria-label',mode==='menu'?'Carta y carteles':mode==='list'?'Mi lista':'Productos y decoración');
  if(mode==='menu'){menuUI(p);return}
  if(mode==='list'&&listTab==='todo'){checklist(p);return}
  if(mode==='catalog'){catalogUI(p);return}
@@ -781,7 +782,7 @@ $('share').onclick=async()=>{let u=await makeLink().catch(()=>'');modal('Compart
  $('allViews').onclick=allViews;$('measured').onclick=$('picture').onclick=e=>{draw(false);let marked=e.currentTarget.id==='measured';if(marked)markings(ctx,view);let name='Pozuelo-'+views[view]+(marked?'-medidas-':'-');board.toBlob(b=>{if(b)file(name+stamp()+'.jpg',b);else $('result').textContent='La imagen no pudo guardarse.'},'image/jpeg',.94);draw()}
 };
 async function shared(){if(!location.hash.startsWith('#v1='))return;let text=location.hash.slice(4);history.replaceState(null,'',location.pathname);try{if(text.length>5500)throw Error();let bytes=Uint8Array.from(atob(text.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0)),reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(),chunks=[],size=0;while(true){let {done,value}=await reader.read();if(done)break;size+=value.length;if(size>225000)throw Error();chunks.push(value)}incoming(clean(JSON.parse(await new Blob(chunks).text())))}catch{modal('Enlace incompleto','<p>Prueba a copiar el enlace entero o pide la copia en archivo de diseño.</p>')}}
-window.onhashchange=()=>{if(location.hash==='#carta')$('menu').click();else if(location.hash==='#carteles'){tab='posters';showSection('menu')}else if(location.hash==='#preparar')$('list').click();else shared()};
+window.onhashchange=()=>{if(location.hash==='#canva')showCanva();else if(location.hash==='#carta')$('menu').click();else if(location.hash==='#carteles'){tab='posters';showSection('menu')}else if(location.hash==='#preparar')$('list').click();else shared()};
 let tab='menu',listTab='todo';
 function showSection(next){
  focusZone=null;trial=null;showcase=false;measures=false;idx=-1;mode=next;setExpanded(false);resetZoom();
@@ -794,7 +795,7 @@ function subNav(root,choices,key,callback){
  const strip=document.createElement('div');strip.className='subNav';
  for(const [id,n] of choices){
  const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',id===key);
- b.onclick=()=>{callback(id);panel()};strip.append(b)
+ b.onclick=()=>{callback(id);panel();root.querySelector('.subNav [aria-pressed=true]')?.focus({preventScroll:true})};strip.append(b)
  }
  root.prepend(strip)
 }
@@ -821,24 +822,107 @@ function checklist(p){
  };
  drawCount();shoppingTop(p)
 }
+const canvaKey='ryg.caseta.canva.v1';
+function canvaAddress(value){
+ try{
+   const u=new URL(value);
+   if(u.origin==='https://www.canva.com'&&!u.username&&!u.password&&/^\/design\/[\w-]+(?:\/[\w-]+)?\/edit\/?$/.test(u.pathname))return u.origin+u.pathname
+ }catch{}
+ return ''
+}
+function savedCanva(){
+ try{return canvaAddress(localStorage.getItem(canvaKey))}catch{return ''}
+}
+function canvaDialog(){
+ const address=savedCanva();
+ modal(address?'Otra copia en Canva':'Mi carta en Canva',
+ '<p class="startCanva">Usa tu propia cuenta de Canva. La carta se guardará allí como una copia.</p>'+
+ '<button class="wide primary" id="downloadCanva">'+icon('down')+' 1. Descargar mi carta</button><div id="downloadStatus" role="status"></div>'+
+ '<a id="openCanva" class="wide line" href="https://www.canva.com/es_es/editor-pdf/" target="_blank" rel="noopener noreferrer">2. Abrir Canva '+icon('out')+'</a>'+
+ '<p class="canvaHint">En Canva, inicia sesión y pulsa <strong>Sube tu archivo PDF</strong>. Elige la carta en Descargas.</p>'+
+ '<details class="designLink"><summary>'+(address?'Cambiar o quitar el enlace':'Ya tengo la carta en Canva')+'</summary><p>Copia el enlace de edición en Canva y pégalo aquí. Podrás volver con un toque desde este navegador.</p>'+
+ '<label>Enlace de edición<input type="url" autocomplete="off" id="canvaUrl" maxlength="1600" placeholder="https://www.canva.com/design/…" value="'+esc(address)+'"></label><div role="alert" id="linkProblem"></div><button id="keepLink" class="wide primary">Guardar enlace</button>'+(address?'<button id="forgetLink" class="wide line">Quitar enlace de este dispositivo</button>':'')+'</details>'+
+ '<p class="copyNote">Los cambios de Canva y de la web se guardan por separado.</p>');
+ $('downloadCanva').onclick=()=>{
+   try{file('Carta-Raiz-y-Grano.pdf',cartaPDF());$('downloadStatus').textContent='Archivo · Carta-Raiz-y-Grano.pdf';$('downloadCanva').className='wide line';$('openCanva').className='wide primary'}
+   catch(e){$('downloadStatus').textContent=e.message}
+ };
+ $('openCanva').onclick=()=>{
+   const details=document.querySelector('.designLink');
+   if(!address){details.querySelector('summary').textContent='Guardar mi enlace de Canva';details.open=true}
+ };
+ function setLink(v){
+   try{
+     if(v)localStorage.setItem(canvaKey,v);else localStorage.removeItem(canvaKey)
+   }catch{$('linkProblem').textContent='El navegador no permite guardar el enlace.';return}
+   closeModal();panel();$('canva').focus();toast(v?'Enlace guardado en este navegador':'Enlace quitado')
+ }
+ $('keepLink').onclick=()=>{
+   const address=canvaAddress($('canvaUrl').value);
+   if(address)setLink(address);
+   else{$('linkProblem').textContent='Abre el diseño en Canva y pega su dirección de edición, que termina en /edit.';$('canvaUrl').focus()}
+ };
+ if($('forgetLink'))$('forgetLink').onclick=()=>setLink('')
+}
+const pencil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16.8 3.2a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L8 20l-5 1zM14 6l4 4"/></svg>';
 function dishes(list,extra=false){
- return '<div class="dishes">'+(extra?'<div class="menuRow priceHead"><span></span><span>Base</span><span>Con sirope</span></div>':'')+list.map(i=>{
- let [label,,can]=priceRows[i];
- return '<div class="menuRow"><span>'+label+'</span><b>'+rate(i)+'</b>'+(extra?'<b>'+(can?rate(i,true):'—')+'</b>':'')+'</div>'
+ return '<div class="dishes">'+(extra?'<div class="menuRow priceHead" aria-hidden="true"><span></span><span>Base</span><span>Con sirope</span></div>':'')+list.map(i=>{
+ const name=esc(productName(i)),can=priceRows[i][2];
+ return '<button class="menuRow" aria-haspopup="dialog" id="dish'+i+'" data-dish="'+i+'" aria-label="Editar '+name+', '+rate(i)+(can?', con sirope '+rate(i,true):'')+'"><span>'+pencil+'<span>'+name+'</span></span><b>'+(i===14?'+ ':'')+rate(i)+'</b>'+(extra?'<b>'+(can?rate(i,true):'—')+'</b>':'')+'</button>'
  }).join('')+'</div>'
 }
 function menuUI(p){
- const menu='<article id="paperMenu"><div class="menuHead"><img alt="" src="/brand/emblema-crema.png"><div><h2>Raíz y Grano</h2><strong>Specialty coffee</strong><p>Hecho con amor · Natural</p></div></div>'+
+ const address=savedCanva();
+ if(tab==='posters')postersUI(p);
+ else{
+ const action=address?'<a class="primary" id="canva" target="_blank" rel="noopener noreferrer" href="'+esc(address)+'">Editar en Canva '+icon('out')+'</a>':'<button class="primary" aria-haspopup="dialog" id="canva">Usar mi Canva '+icon('out')+'</button>';
+ p.innerHTML='<div class="menuActions direct">'+action+'<button class="line" id="printNow">Imprimir</button></div>'+
+ (address?'<button class="flat canvaOptions" id="copyCanva">Nueva copia o cambiar enlace</button>':'')+
+ '<p id="menuTip">Toca un producto para cambiar su nombre o precio.</p>'+
+ '<article id="paperMenu"><div class="menuHead"><img alt="" src="/brand/emblema-crema.png"><div><h2>Raíz y Grano</h2><strong>Specialty coffee</strong><p>Hecho con amor · Natural</p></div></div>'+
  '<div class="foodGrid"><section><h3>Café de especialidad</h3>'+dishes([0,5,1,2,3,4],true)+
  '<h3>Matcha y chai</h3>'+dishes([6,7,8,9,10,11],true)+'<p>Matcha natural, vainilla o chocolate.<br>Chai natural, vainilla o caramelo.</p></section>'+
- '<section><h3>Siropes <small>+ '+rate(14)+'</small></h3><p>'+syrups.join(' · ')+'</p><h3>Leches y bebidas vegetales</h3><p>'+milks.join(' · ')+'</p><h3>Para acompañar</h3>'+dishes([12,13])+'</section></div></article>';
- p.innerHTML='<div class="menuActions"><button class="line" id="prices">Editar precios</button><button class="primary" id="printNow">Imprimir carta</button></div>'+menu;
- if(tab==='posters')postersUI(p);
- else{$('prices').onclick=priceEditor;$('printNow').onclick=()=>printSheets([0])}
+ '<section><h3>Para acompañar</h3>'+dishes([12,13])+'<h3>Siropes</h3>'+dishes([14])+'<p>'+syrups.join(' · ')+'</p><h3>Leches y bebidas vegetales</h3><p>'+milks.join(' · ')+'</p></section></div></article>'+
+ '<button class="wide line" id="prices">Editar todos los precios</button>';
+ $(address?'copyCanva':'canva').onclick=canvaDialog;$('prices').onclick=priceEditor;$('printNow').onclick=()=>printSheets([0]);
+ p.querySelectorAll('[data-dish]').forEach(b=>b.onclick=()=>editDish(+b.dataset.dish))
+ }
  subNav(p,[['menu','Carta'],['posters','Carteles']],tab,k=>tab=k)
 }
+function editDish(i){
+ const isExtra=i===14,hasExtra=priceRows[i][2],panel=$('panel'),y=panel.scrollTop;
+ modal(isExtra?'Editar suplemento':'Editar producto',
+ '<form id="dishForm" novalidate><label>Nombre<input id="dishName" maxlength="36" required value="'+esc(productName(i))+'"></label>'+
+ '<label for="dishPrice">'+(isExtra?'Suplemento':hasExtra?'Precio sin sirope':'Precio')+' en euros</label>'+
+ '<div class="stepper"><button class="line" type="button" id="less" aria-label="Restar 50 céntimos">−</button><input id="dishPrice" inputmode="decimal" required aria-describedby="hintPrice" value="'+(basePrice(i)/100).toFixed(2).replace('.',',')+'"><button type="button" id="plus" class="line" aria-label="Sumar 50 céntimos">+</button></div>'+
+ '<p id="hintPrice" aria-live="polite"></p><div id="problem" role="alert"></div><div class="row"><button id="cancelDish" class="line" type="button">Cancelar</button><button type="submit" class="primary" id="saveDish">Guardar</button></div></form>');
+ const amount=$('dishPrice'),name=$('dishName');
+ const cents=()=>/^\d{1,4}([.,]\d{1,2})?$/.test(amount.value.trim())?Math.round(Number(amount.value.trim().replace(',','.'))*100):NaN;
+ function previewPrice(){
+   const v=cents(),valid=v>=0&&v<=100000;
+   $('less').disabled=!valid||v<=0;$('plus').disabled=!valid||v>=100000;
+   $('hintPrice').textContent=!valid?'Ejemplo de precio válido, 3,50':isExtra?'Se sumarán '+cash(v)+' a cada bebida con sirope.':hasExtra?'Con sirope · '+cash(v+basePrice(14)):'Precio final · '+cash(v);
+   $('problem').textContent=''
+ }
+ function step(delta){amount.value=(clamp(cents()+delta,0,100000)/100).toFixed(2).replace('.',',');previewPrice()}
+ $('less').onclick=()=>step(-50);$('plus').onclick=()=>step(50);amount.oninput=previewPrice;name.oninput=previewPrice;amount.onfocus=()=>amount.select();previewPrice();
+ $('cancelDish').onclick=closeModal;
+ $('dishForm').onsubmit=e=>{
+   e.preventDefault();const n=name.value.trim(),v=cents();
+   if(!n||!(v>=0&&v<=100000)){$('problem').textContent=!n?'Escribe el nombre del producto.':'Escribe un precio entre 0 y 1000 € con hasta dos decimales.';(!n?name:amount).focus();return}
+   if(n!==productName(i)||v!==basePrice(i)){
+     record();project.names[i]=n;project.prices[i]=v;closeModal();refresh();panel.scrollTop=y;
+     $('dish'+i).focus({preventScroll:true});toast($('save').textContent)
+   }else closeModal()
+ }
+}
+
+function showCanva(){
+ $('menu').click();
+ if(savedCanva())$('canva').focus();else canvaDialog()
+}
 function priceEditor(){
- modal('Precios de la carta','<p>Importes en euros. El suplemento se suma a las bebidas con sirope. Los cambios se guardan en este diseño.</p><div id="priceEdit">'+priceRows.map(([name],i)=>'<label>'+name+'<input id="p'+i+'" type="number" step=".01" min="0" max="1000" inputmode="decimal" required value="'+(basePrice(i)/100).toFixed(2)+'"></label>').join('')+'</div><button id="savePrices" class="wide primary">Guardar precios</button>');
+ modal('Precios de la carta','<p>Importes en euros. El suplemento se suma a las bebidas con sirope. Los cambios se guardan en este diseño.</p><div id="priceEdit">'+priceRows.map((_,i)=>'<label>'+esc(productName(i))+'<input id="p'+i+'" type="number" step=".01" min="0" max="1000" inputmode="decimal" required value="'+(basePrice(i)/100).toFixed(2)+'"></label>').join('')+'</div><button id="savePrices" class="wide primary">Guardar precios</button>');
  $('savePrices').onclick=()=>{const fields=priceRows.map((_,i)=>$('p'+i));if(!fields.every(f=>f.reportValidity()))return;record();project.prices=fields.map(f=>Math.round(Number(f.value)*100));closeModal();previews[25]=preview(25);refresh()}
 }
 const prints=['Carta completa','Dónde estamos','Bebidas','Quiénes somos','Hay café','Folleto de comida','Rótulo superior'];
@@ -863,7 +947,7 @@ function poster(i){
  }
  function product(t,x,y,w){const bounds=types[t][2],h=w*bounds[3]/bounds[2];g.drawImage(kit,...bounds,x,y,w,h)}
  function badge(y){g.drawImage(emblem,58,y+14,78,109);type('Raíz y Grano',165,y+66,52,cream,'left',530,true);type('SPECIALTY COFFEE',166,y+108,24,cream);sprig(674,y+12,.92)}
- function amount(idx,y){type(priceRows[idx][0],57,y,28,ink,'left',382);type(rate(idx),idx<12?532:742,y,28,ink,'right',165);if(priceRows[idx][2])type(rate(idx,true),742,y,28,ink,'right',165);else if(idx<12)type('—',742,y,25,'#776951','right')}
+ function amount(idx,y){type(productName(idx),57,y,28,ink,'left',382);type(rate(idx),idx<12?532:742,y,28,ink,'right',165);if(priceRows[idx][2])type(rate(idx,true),742,y,28,ink,'right',165);else if(idx<12)type('—',742,y,25,'#776951','right')}
  block(0,0,800,1132,paper);
  if(i===0||i===2){
  block(0,0,800,145,ink);badge(0);torn(140,67,tan);
@@ -872,7 +956,7 @@ function poster(i){
  torn(469,61,mist);type('Matcha y chai',53,511,36,ink,'left',420,true);type('Base',532,509,22,ink,'right');type('Con sirope',742,509,22,ink,'right');
  [6,7,8,9,10,11].forEach((k,j)=>amount(k,570+j*38));
  type('Matcha natural, vainilla o chocolate',57,806,24);type('Chai natural, vainilla o caramelo',57,837,24);
- torn(854,100,tan);type('Siropes  + '+rate(14),56,894,29,clay);type(syrups.join(' · '),56,934,23,ink,'left',690);
+ torn(854,100,tan);type(productName(14)+'  + '+rate(14),56,894,29,clay);type(syrups.join(' · '),56,934,23,ink,'left',690);
  if(i===0){type('Leches y bebidas vegetales',55,986,24,ink);type(milks.join(' · '),55,1016,23,ink,'left',690);amount(12,1061);amount(13,1102)}
  else{type('Leches y bebidas vegetales',55,1025,36,ink,'left',680,true);type(milks.join(' · '),55,1082,30,ink,'left',690)}
  }else if(i===1||i===3){
@@ -891,7 +975,7 @@ function poster(i){
  g.save();if(side){g.translate(800,1132);g.rotate(Math.PI)}
  block(0,0,800,144,ink);badge(1);torn(140,84,tan);type('Para acompañar',400,198,49,ink,'center',670,true);
  product(13,120,245,197);product(14,467,246,233);
- [12,13].forEach((k,j)=>{type(priceRows[k][0],215+j*370,457,34,ink,'center',348);type(rate(k),215+j*370,526,51,clay,'center',320,true)});
+ [12,13].forEach((k,j)=>{type(productName(k),215+j*370,457,34,ink,'center',348);type(rate(k),215+j*370,526,51,clay,'center',320,true)});
  g.restore()
  }g.setLineDash([6,9]);g.strokeStyle='#74624e';g.beginPath();g.moveTo(0,566);g.lineTo(800,566);g.stroke()
  }else{
@@ -926,6 +1010,65 @@ async function init(){
  await Promise.all([kit.decode(),mark.decode(),bg.decode(),sheet.decode(),emblem.decode(),document.fonts.load('700 36px Playfair').catch(()=>{}),document.fonts.load('600 18px Archivo').catch(()=>{})]);
  previewViews();for(let i=0;i<types.length;i++)previews.push(preview(i));
  refresh();await shared();
- if(location.hash==='#carta')$('menu').click();if(location.hash==='#preparar')$('list').click();if(location.hash==='#carteles'){tab='posters';showSection('menu')}
+ if(location.hash==='#canva')showCanva();else if(location.hash==='#carta')$('menu').click();if(location.hash==='#preparar')$('list').click();if(location.hash==='#carteles'){tab='posters';showSection('menu')}
 }
 init().catch(()=>{$('save').textContent='Error de carga';$('panel').innerHTML='<p>No se pudo abrir la caseta. Comprueba la conexión.</p><button class="line" id="reload">Volver a intentar</button>';$('reload').onclick=()=>location.reload()})
+
+
+// Carta A4 con objetos de texto independientes para la importación en Canva.
+function cartaPDF(){
+ const w=595,h=842, pine='0.09 0.24 0.19', terra='0.57 0.22 0.11', paper='1 0.975 0.92', kraft='0.94 0.86 0.73', sage='0.87 0.90 0.81';
+ const hex=n=>n.toString(16).padStart(2,'0');
+ const encode=s=>Array.from(s.normalize('NFC'),ch=>{
+   const n=ch.codePointAt(0), special='€_‚ƒ„…†‡ˆ‰Š‹Œ_Ž__‘’“”•–—˜™š›œ_žŸ'.indexOf(ch);
+   if(n<256)return hex(n);
+   if(special>=0)return hex(special+128);
+   throw Error('Cambia el carácter «'+ch+'» para descargar la carta en PDF.');
+ }).join('');
+ const c=document.createElement('canvas'),g=c.getContext('2d');
+ c.width=240;c.height=Math.round(240*emblem.naturalHeight/emblem.naturalWidth);
+ g.fillStyle='#173d30';g.fillRect(0,0,c.width,c.height);g.drawImage(emblem,0,0,c.width,c.height);
+ const logo=Array.from(atob(c.toDataURL('image/jpeg',.97).split(',')[1]),ch=>hex(ch.charCodeAt(0))).join('')+'>';
+ const ops=[];
+ function block(y,height,color,x=0,width=w){ops.push(color+' rg '+x+' '+(h-y-height)+' '+width+' '+height+' re f')}
+ function txt(s,x,y,size,font=1,color=pine,max=510,right=false){
+   g.font=(font===1?'':'bold ')+'100px '+(font===3?'"Times New Roman"':'Arial');
+   const unit=g.measureText(s).width/100,pt=Math.min(size,max/Math.max(.01,unit));
+   ops.push('BT /F'+font+' '+pt.toFixed(2)+' Tf '+color+' rg 1 0 0 1 '+(right?x-unit*pt:x).toFixed(2)+' '+(h-y)+' Tm <'+encode(s)+'> Tj ET')
+ }
+ block(0,h,paper);block(0,105,pine);
+ ops.push('q 48 0 0 '+(48*c.height/c.width).toFixed(2)+' 38 '+(h-52-24*c.height/c.width).toFixed(2)+' cm /Logo Do Q');
+ txt('Raíz y Grano',109,54,39,3,paper);txt('SPECIALTY COFFEE',111,79,12,2,paper);
+ txt('Hecho con amor',557,51,17,3,paper,152,true);txt('NATURAL',557,76,11,2,kraft,152,true);
+ const section=(name,y,col,drinks)=>{
+   block(y,37,col);txt(name,37,y+25,21,3,terra,300);
+   if(drinks){txt('Base',416,y+24,13,2,pine,89,true);txt('Con sirope',557,y+24,13,2,pine,112,true)}
+ };
+ function rows(ids,y,step){
+   ids.forEach((i,j)=>{
+     const pos=y+step*j;
+     txt(productName(i),38,pos,16,2,pine,i<12?279:375);
+     txt(rate(i),i<12?416:557,pos,16,2,pine,90,true);
+     if(priceRows[i][2])txt(rate(i,true),557,pos,16,2,terra,106,true);
+     if(j<ids.length-1)block(pos+7,.6,'0.83 0.80 0.71',38,519)
+   })
+ }
+ section('Café de especialidad',105,kraft,true);rows([0,5,1,2,3,4],166,27);
+ section('Matcha y chai',318,sage,true);rows([6,7,8,9,10,11],379,27);
+ txt('Matcha natural, vainilla o chocolate',38,542,13,1);
+ txt('Chai natural, vainilla o caramelo',38,560,13,1);
+ block(574,114,kraft);
+ txt(productName(14),38,598,18,3,terra,368);txt('+ '+rate(14),557,598,16,2,terra,127,true);
+ txt(syrups.join('  ·  '),38,619,14);
+ txt('Leches y bebidas vegetales',38,652,18,3,terra);txt(milks.join('  ·  '),38,673,14);
+ section('Para acompañar',688,sage,false);rows([12,13],755,35);block(817,25,pine);
+ const contents=ops.join('\n');
+ const objects=['<< /Type /Catalog /Pages 2 0 R /Lang (es-ES) >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+ '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> /XObject << /Logo 7 0 R >> >> /Contents 8 0 R >>',
+ ...['Helvetica','Helvetica-Bold','Times-Bold'].map(name=>'<< /Type /Font /Subtype /Type1 /BaseFont /'+name+' /Encoding /WinAnsiEncoding >>'),
+ '<< /Type /XObject /Subtype /Image /Width '+c.width+' /Height '+c.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length '+logo.length+' >>'+'\nstream\n'+logo+'\nendstream',
+ '<< /Length '+contents.length+' >>\nstream\n'+contents+'\nendstream'];
+ let pdf='%PDF-1.4\n',table='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+ objects.forEach((s,i)=>{table+=String(pdf.length).padStart(10,'0')+' 00000 n \n';pdf+=(i+1)+' 0 obj\n'+s+'\nendobj\n'});
+ return new Blob([pdf+table+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF\n'],{type:'application/pdf'})
+}
