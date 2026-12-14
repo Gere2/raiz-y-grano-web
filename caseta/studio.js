@@ -1,4 +1,11 @@
 'use strict';
+let activation='';
+function getActivation(){
+ if(location.hash==='#vista-previa'){activation='privada';history.replaceState(null,'',location.pathname+'#canva');return}
+ const match=location.hash.match(/^#activar=([a-zA-Z0-9_-]{43})$/);
+ if(match){activation=match[1];history.replaceState(null,'',location.pathname+'#canva')}
+}
+getActivation();
 const $=s=>document.getElementById(s), money=n=>n.toLocaleString('es-ES',{style:'currency',currency:'EUR'}),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clamp=(n,a,b)=>Math.max(a,Math.min(b,+n||0));
 const icons={cup:'M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a3 3 0 0 1 0 6h-2M6 3l1 3M10 3l1 3M14 3l1 3',menu:'M3 6h18M3 12h18M3 18h18',spark:'M10 3c0 6 3 9 8 9-5 0-8 3-8 9 0-6-3-9-8-9 5 0 8-3 8-9Zm9-2v6m-3-3h6',camera:'M3 6h4l2-3h6l2 3h4v15H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',yes:'m4 12 5 5L20 6',expand:'m5 15 7-7 7 7',zoom:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6M7 10h6M10 7v6',shrink:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6M7 10h6',share:'M12 16V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2',undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',redo:'m15 5 6 6-6 6m6-6H10q-7 0-7 8',ruler:'M3 7h18v10H3zM7 7v5m5-5v3m5-3v5',layers:'m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',bag:'M4 8h16l1 13H3zM8 10V7a4 4 0 0 1 8 0v3',x:'m6 6 12 12M6 18 18 6',plus:'M4 12h16M12 4v16',out:'M13 4h7v7m0-7-10 10M9 5H4v15h15v-5',back:'M19 12H4m6-6-6 6 6 6',copy:'M9 9h12v12H9zM15 6V3H3v12h3',bin:'M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4'};
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>';
@@ -834,14 +841,14 @@ $('share').onclick=async()=>{let u=await makeLink().catch(()=>'');modal('Compart
  $('allViews').onclick=allViews;$('measured').onclick=$('picture').onclick=e=>{draw(false);let marked=e.currentTarget.id==='measured';if(marked)markings(ctx,view);let name='Pozuelo-'+views[view]+(marked?'-medidas-':'-');board.toBlob(b=>{if(b)file(name+stamp()+'.jpg',b);else $('result').textContent='La imagen no pudo guardarse.'},'image/jpeg',.94);draw()}
 };
 async function shared(){if(!location.hash.startsWith('#v1='))return;let text=location.hash.slice(4);history.replaceState(null,'',location.pathname);try{if(text.length>5500)throw Error();let bytes=Uint8Array.from(atob(text.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0)),reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(),chunks=[],size=0;while(true){let {done,value}=await reader.read();if(done)break;size+=value.length;if(size>225000)throw Error();chunks.push(value)}incoming(clean(JSON.parse(await new Blob(chunks).text())))}catch{modal('Enlace incompleto','<p>Prueba a copiar el enlace entero o pide la copia en archivo de diseño.</p>')}}
-window.onhashchange=()=>{if(location.hash==='#canva')showCanva();else if(location.hash==='#carta')$('menu').click();else if(location.hash==='#carteles'){tab='posters';showSection('menu')}else if(location.hash==='#preparar')$('list').click();else shared()};
+window.onhashchange=()=>{getActivation();if(location.hash==='#canva')showCanva();else if(location.hash==='#carta')$('menu').click();else if(location.hash==='#carteles'){tab='posters';showSection('menu')}else if(location.hash==='#preparar')$('list').click();else shared()};
 let tab='menu',listTab='todo';
 function showSection(next){
  focusZone=null;trial=null;showcase=false;measures=false;idx=-1;mode=next;setExpanded(false);resetZoom();
  document.body.classList.remove('showcase');
  draw();panel()
 }
-$('menu').onclick=()=>{tab='menu';showSection('menu')};
+$('menu').onclick=()=>{localDraft=false;tab='menu';showSection('menu')};
 $('list').onclick=$('total').onclick=()=>{listTab='todo';showSection('list')};
 function subNav(root,choices,key,callback){
  const strip=document.createElement('div');strip.className='subNav';
@@ -902,6 +909,9 @@ async function connectCanva(){
    });
    const form=document.createElement('form'),input=document.createElement('input');
    form.method='post';form.action=canvaService;input.type='hidden';input.name='pdf';input.value=data;
+   if(activation){
+     const key=document.createElement('input');key.type='hidden';key.name='invite';key.value=activation;form.append(key)
+   }
    form.append(input);document.body.append(form);form.submit();form.remove();
  }catch(e){toast(e.message?.startsWith('Cambia el carácter')?e.message:'No se pudo conectar con Canva. Inténtalo otra vez.')}
  finally{b.innerHTML=b.dataset.pending?'Canva · Pendiente':'Editar en Canva '+icon('out');b.disabled=false}
@@ -923,9 +933,94 @@ function dishes(list,extra=false){
  return '<button class="menuRow" aria-haspopup="dialog" id="dish'+i+'" data-dish="'+i+'" aria-label="Editar '+name+', '+rate(i)+(can?', con sirope '+rate(i,true):'')+'"><span>'+pencil+'<span>'+name+'</span></span><b>'+(i===14?'+ ':'')+rate(i)+'</b>'+(extra?'<b>'+(can?rate(i,true):'—')+'</b>':'')+'</button>'
  }).join('')+'</div>'
 }
+const liveService='https://raiz-caseta-canva.vercel.app/api/carta';
+let latestMenu=null,fetchingMenu=false,lastChecked=0,localDraft=false;
+const inMenu=()=>mode==='menu'&&tab==='menu'&&!activation;
+function renderLiveMenu(p){
+ const {image,version}=latestMenu;
+ p.innerHTML='<div class="menuActions direct"><button class="primary" id="canva">Editar en Canva '+icon('out')+'</button><button class="line" id="printNow">Imprimir</button></div>'+
+ '<div class="menuStatus" role="status" id="liveState"></div>'+
+ '<button id="enlargeMenu" aria-label="Ampliar la carta de Pozuelo"></button>'+
+ '<div class="liveFooter"><button class="line" id="liveZoom">Ampliar carta</button><button class="line" id="pdfSave">Guardar PDF</button></div>'+
+ '<button class="flat localDraft" id="baseMenu">Ver borrador local</button>';
+ $('enlargeMenu').append(image);
+ $('canva').onclick=connectCanva;
+ $('printNow').onclick=()=>{
+   const page=document.createElement('canvas');
+   page.width=image.naturalWidth;page.height=image.naturalHeight;page.getContext('2d').drawImage(image,0,0);
+   $('printArea').replaceChildren(page);window.print()
+ };
+ $('pdfSave').onclick=async()=>{
+   try{
+     const response=await fetch(liveService+'?pdf='+version);
+     if(!response.ok)throw Error();
+     file('Carta-Pozuelo.pdf',await response.blob())
+   }catch{toast('Vuelve a abrir la carta para descargar el PDF más reciente.')}
+ };
+ $('liveZoom').onclick=$('enlargeMenu').onclick=()=>{
+   modal('Carta de Pozuelo','<div id="zoomPaper"></div>');
+   $('zoomPaper').append(image.cloneNode())
+ };
+ $('baseMenu').onclick=()=>{localDraft=true;panel();$('toPublished').focus()};
+ displayLiveState()
+}
+function displayLiveState(){
+ if(!$('liveState')||!latestMenu)return;
+ const time=new Date(latestMenu.updated*1000).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'});
+ const label=(latestMenu.stale?'Última versión disponible':'Actualizada en Canva')+' · '+time;
+ if($('liveState').textContent!==label)$('liveState').textContent=label
+}
+async function loadPublishedMenu(){
+ if(!inMenu()||localDraft||fetchingMenu||document.hidden||Date.now()-lastChecked<3000)return;
+ fetchingMenu=true;lastChecked=Date.now();
+ async function load(check){
+   const response=await fetch(liveService+(check?'?check':''),{cache:'no-store',signal:AbortSignal.timeout(check?85000:12000)});
+   if(!response.ok)throw Error();
+   const info=await response.json();
+   if(!info.live)return false;
+   if(!/^[a-f0-9-]{36}$/.test(info.version))throw Error();
+   if(latestMenu?.version===info.version){latestMenu.stale=info.stale;displayLiveState();return true}
+   const r=await fetch(liveService+'?png='+info.version,{signal:AbortSignal.timeout(18000)});
+   if(!r.ok)throw Error();
+   const image=new Image();image.alt='Carta de Pozuelo de Raíz y Grano. Pulsa para ampliar. También disponible en PDF.';
+   image.src=URL.createObjectURL(await r.blob());
+   try{await image.decode()}catch(error){URL.revokeObjectURL(image.src);throw error}
+   const previous=latestMenu;
+   latestMenu={...info,image};
+   if(inMenu()&&!localDraft){
+     const y=$('panel').scrollTop,focus=document.activeElement?.id;
+     panel();$('panel').scrollTop=y;
+     if(focus)$(focus)?.focus({preventScroll:true})
+   }
+   if(previous)setTimeout(()=>URL.revokeObjectURL(previous.image.src),60000);
+   return true
+ }
+ try{
+   if(latestMenu||await load(false))await load(true)
+ }catch{
+   if(latestMenu){latestMenu.stale=true;displayLiveState()}
+   else if(inMenu()&&$('menuTip'))$('menuTip').textContent='Borrador local · No se pudo comprobar la carta de Canva.'
+ }finally{fetchingMenu=false}
+}
+setInterval(loadPublishedMenu,35000);
+document.addEventListener('visibilitychange',loadPublishedMenu);
+window.addEventListener('pageshow',loadPublishedMenu);
+
+
 function menuUI(p){
  const address=savedCanva();
  if(tab==='posters')postersUI(p);
+ else if(activation){
+   p.innerHTML='<section id="activateMenu"><img alt="" src="/brand/emblema.png"><h2>Tu carta de Pozuelo</h2><p>Entra con tu cuenta de Canva para ver tu carta. Podrás revisarla antes de mostrarla en la web.</p><button class="primary wide" id="canva">Conectar mi carta '+icon('out')+'</button><p class="sub">Solo se publicará la primera página que confirmes.</p><button class="flat" id="leaveActivation">Salir sin publicar</button></section>';
+   if(activation==='privada'){
+     $('activateMenu').querySelector('h2').textContent='Vista previa privada';
+     $('activateMenu').querySelector('p').textContent='Revisa tu carta de Canva sin publicarla.';
+     $('activateMenu').querySelector('.sub').textContent='Esta vista no se publica.';
+     $('canva').textContent='Ver mi carta en privado'
+   }
+   $('canva').onclick=connectCanva;$('leaveActivation').onclick=()=>{activation='';panel()}
+ }
+ else if(latestMenu&&!localDraft)renderLiveMenu(p);
  else{
  const action='<button class="primary" id="canva">Editar en Canva '+icon('out')+'</button>';
  p.innerHTML='<div class="menuActions direct">'+action+'<button class="line" id="printNow">Imprimir</button></div>'+
@@ -940,6 +1035,11 @@ function menuUI(p){
  $('canva').onclick=connectCanva;canvaStatus($('canva'));$('prices').onclick=priceEditor;$('printNow').onclick=()=>printSheets([0]);
  p.querySelectorAll('[data-dish]').forEach(b=>b.onclick=()=>editDish(+b.dataset.dish))
  }
+ if(tab==='menu'&&latestMenu&&localDraft){
+   $('menuTip').textContent='Borrador de este dispositivo. Los cambios aquí no afectan a la carta publicada.';
+   const back=document.createElement('button');back.id='toPublished';back.className='primary wide';back.textContent='Volver a la carta publicada';back.onclick=()=>{localDraft=false;panel();$('canva').focus()};p.prepend(back)
+ }
+ if(inMenu()&&!localDraft)loadPublishedMenu();
  subNav(p,[['menu','Carta'],['posters','Carteles']],tab,k=>tab=k)
 }
 function editDish(i){
