@@ -408,3 +408,91 @@ body[data-page=menu] h1{overflow-wrap:anywhere}
 .copyNote{margin:6px 0 0;font-size:.94rem}
 #downloadStatus:not(:empty){overflow-wrap:anywhere;font-size:.95rem}
 
+
+@media screen{
+ body{
+ --glass:linear-gradient(145deg,#ffffffe0 0%,#fffffff2 2%,#fffdf675 16%,#f9fcf686 72%,#ffffffc7);
+ --edge:inset 0 1.5px 1px #fff,inset 0 -1px 1px #fff9,inset 1px 0 2px #fffd,inset -1px 0 2px #ffffff90,0 6px 22px #19372915,0 1px 3px #18352714;
+ --blur:blur(19px) saturate(170%);--pine:#103f30;
+ background:radial-gradient(ellipse at 2% 25%,#cadaac88,transparent 58%),radial-gradient(ellipse at 96% 74%,#b4d7cc8f,transparent 49%),linear-gradient(145deg,#fffdf6 8%,#f7efe0 68%,#f3eadc);
+ }
+ header button,nav,#panel .tile img,#choice #own,#zoom,#seeResult,.subNav,dialog,.line,#close,#views button[aria-pressed=true],#new i{
+ background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--edge);border:1px solid #fff9;color:var(--pine)
+ }
+ header button,#choice #own,#seeResult,#zoom,#close{border-radius:100px}
+ header button{margin-left:4px;width:42px}
+ #zoom,#seeResult{background-color:#fffffac2}
+ .scene{box-shadow:0 12px 30px #4c33141a}
+ .scene::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff90,inset 0 2px 6px #ffffff35}
+ #pins button:before{background:linear-gradient(135deg,#fff,#fbfbefc7);box-shadow:0 0 0 5px #fff5,var(--edge);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+ #views{gap:9px}
+ #views button{padding:5px;border-radius:18px;text-shadow:0 1px 0 #fff;color:#354b42}
+ #views button[aria-pressed=true]{color:#0e3c2b}
+ #views button[aria-pressed=true] img{outline:2px solid #14503d}
+ #views img{opacity:.94}
+ #hint{color:#314637;border-bottom:none}
+ #panel .tile img,#new i{background-color:#fffcf66e;box-shadow:inset 0 2px 3px white,inset 0 -2px 4px #fff9,0 2px 5px #48513d11;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .tile.inKit{position:relative}
+ .inKit::after{content:'✓';position:absolute;top:3px;right:4px;display:grid;place-items:center;background:var(--pine);color:white;border:1px solid #fff;border-radius:50%;height:18px;width:18px;font-size:12px}
+ .machineFacts{color:#254434;font-size:15px;line-height:1.45;margin:8px 0}
+ .primary,#quickDone,.subNav button[aria-pressed=true],nav button[aria-pressed=true],#measure[aria-pressed=true]{background:linear-gradient(165deg,#39745b,#184f3d 55%,#0d3a2f);color:#fff;border-radius:36px;border:1px solid #10392866;box-shadow:inset 0 1.5px 2px #ffffff77,inset 0 -2px 4px #082b2080,0 3px 8px #132f241e}
+ .line{border-radius:28px;border-color:#58736552}
+ nav{width:min(760px,calc(100% - 24px));padding:5px;border-radius:50px;margin:6px auto 12px;background-color:#f8faf182;box-shadow:var(--edge),0 6px 30px #153d3126;z-index:3;position:relative;overflow:visible}
+ nav button{border-radius:40px;color:#243f35;min-height:53px;transition:background .22s}
+ .subNav{margin:4px auto 15px;top:2px;max-width:570px;border-radius:40px;background-color:#fcfbf3bf}
+ body[data-page=menu] .subNav,.subNav{padding:4px;gap:4px}
+ .subNav button{background:transparent;border-radius:28px}
+ #panel[data-mode=menu],body[data-page=list] #panel{scroll-padding-top:76px}
+ #paperMenu{box-shadow:0 14px 35px #49301512,inset 0 0 0 1px #956a3830}
+ .menuHead{background:linear-gradient(155deg,#234f40,#123b30)}
+ dialog{background-color:#fffdf6dc;border-radius:26px}
+ dialog>.row{background:#fffcf5f7}
+ dialog::backdrop{background:#132d244f;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+ .cost{background:transparent}
+ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #a0431b;outline-offset:1px}
+ @media(min-width:761px) and (min-height:611px){
+ body:not([data-page=menu]) aside{padding:6px 18px 12px;background:linear-gradient(138deg,#fffdf6ad,#fffcf680);box-shadow:var(--edge);border-radius:25px}
+ .scene{border-radius:26px}
+ }
+ @media(max-width:760px) and (orientation:portrait),(max-width:600px){
+ header button{min-width:37px;width:37px;height:37px}
+ .scene{border-radius:21px}
+ .work{padding-inline:6px}
+ #views{padding:8px 4px 0;gap:3px}
+ #views button{padding:5px 4px;gap:4px;font-size:12px;min-height:0}
+ #hint{margin:5px auto 0;padding-bottom:5px}
+ #choice{border:0}
+ #panel .tile img,#new i{border-radius:18px}
+ nav{width:calc(100% - 18px);padding:4px;margin:-70px auto 6px;background-color:#f9fff3a1}
+ nav button{min-height:54px;font-size:12px}
+ body:is([data-page=menu],[data-page=decor],[data-page=list]) #panel,body[data-page=rulers] #rulers{padding-bottom:82px;scroll-padding-bottom:85px}
+ body[data-page=list][data-list=items] .cost{margin-bottom:70px}
+ body[data-page=list][data-list=items] #panel{padding-bottom:8px;scroll-padding-bottom:8px}
+ dialog{border-radius:26px 26px 0 0}
+ #choice #own{min-height:42px}
+ }
+ @media(max-height:610px) and (orientation:landscape){
+ nav{margin:1px auto 3px;padding:2px;width:70%}nav button{min-height:40px;padding:5px}
+ }
+ @media(max-width:365px){#views button{font-size:11px}nav button{font-size:11px}header button{min-width:34px;width:34px;height:34px}header .brand{gap:4px}}
+ @media(prefers-reduced-transparency:reduce),(forced-colors:active){
+ body{--blur:none;--glass:#fffef9;background:#fffef9}
+ nav,.subNav,dialog,.line,#seeResult,#zoom,body:not([data-page=menu]) aside{background:#fffef9}
+ dialog::backdrop{backdrop-filter:none;background:#14291caa}
+ }
+}
+@media screen and (max-width:760px) and (orientation:portrait),screen and (max-width:600px){
+ body:not([data-page=list][data-list=items]) nav{margin-top:-19px;margin-bottom:6px}
+ body:is([data-page=menu],[data-page=decor],[data-page=list]) #panel,body[data-page=rulers] #rulers{padding-bottom:32px;scroll-padding-bottom:36px}
+ body:is([data-page=menu],[data-page=decor],[data-page=list]:not([data-list=items])) #panel{mask-image:linear-gradient(to top,transparent,#000 29px);-webkit-mask-image:linear-gradient(to top,transparent,#000 29px)}
+}
+@media screen and (max-height:650px) and (orientation:portrait){
+ body[data-page=decor]:not(.showcase) .scene{height:min(73vw,34dvh)}
+ body[data-page=decor]:not(.showcase) #world{width:min(112%,51dvh)}
+ body[data-page=decor] #hint{font-size:13px;margin:2px 0;padding-bottom:0}
+ body[data-page=decor] #choice{min-height:44px;padding-block:2px}
+ body[data-page=decor] #views{padding-top:4px}
+ body[data-page=decor] #panel .tile img{height:54px}
+}
+#canva[data-pending]{background:#e2eadf;color:#174536;border-color:#94b29f;box-shadow:inset 0 1px 2px #fff}
+

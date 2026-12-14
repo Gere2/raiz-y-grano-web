@@ -36,14 +36,53 @@ const stock=[
  ['Carta de comida',26,[0,0,550,386],'portamenú triangular sobremesa'],
  ['Guirnalda natural',273,[12,153,399,113],'guirnalda natural de abeto 270 cm']
 ];
-types.push(...stock);
+types.push(...stock,
+ ['Linea Micra',29,[0,0,290,338],'La Marzocco Linea Micra',0],
+ ['Ceado Leon 800',21,[0,0,210,615],'molino Ceado Leon 800',0]
+);
+// Referencias en cm, orden de las cotas: ancho, alto y fondo.
+const specs={27:[29,33.8,47.2],28:[21,61.5,24]};
+const machine=t=>Object.hasOwn(specs,t);
+function equipment(t){
+ const drawing=t===27?
+ '<rect x="14" y="12" width="262" height="51" rx="8" fill="url(#chrome)"/><rect x="19" y="19" width="252" height="20" rx="5" fill="#303535"/>'+
+ '<path d="M4 35Q4 28 15 28H275Q286 28 286 40V305H4Z" fill="url(#green)" stroke="#0a251f" stroke-width="4"/><rect x="18" y="54" width="254" height="212" rx="8" fill="url(#chrome)"/>'+
+ '<rect x="18" y="62" width="254" height="9" fill="#181c1d"/><path d="M19 143h252v117H19z" fill="#474c4e"/><path d="M28 144h234v115H28z" fill="url(#steel)"/>'+
+ '<rect x="115" y="86" width="60" height="53" rx="7" fill="#1e2524"/><rect x="120" y="95" width="50" height="14" rx="4" fill="url(#chrome)"/><circle cx="144" cy="117" r="8" fill="#1e2524"/>'+
+ [48,242].map(x=>'<circle cx="'+x+'" cy="107" r="25" fill="url(#chrome)"/><circle cx="'+x+'" cy="107" r="21" fill="url(#knob)"/><path d="M'+x+' 89v7" stroke="white" stroke-width="3"/>').join('')+
+ '<path d="M109 142h72v21h-72zM118 165h54v18h-54z" fill="url(#chrome)" stroke="#1c1d1b" stroke-width="3"/><path d="M145 178v22m-10 5 10-7 10 7" fill="none" stroke="#262622" stroke-width="6"/>'+
+ '<path d="M154 174l78 12" stroke="#242523" stroke-width="14" stroke-linecap="round"/><path d="M168 170l65 11" stroke="#656665" stroke-width="3"/>'+
+ '<path d="M45 145l-2 36-22 52 12 20M244 145l4 36 22 35-8 30" stroke="#efebd8" stroke-width="8" fill="none"/>'+
+ '<rect x="17" y="261" width="256" height="46" rx="5" fill="url(#steel)"/><path d="M18 275H272" stroke="#2b3437" stroke-width="9" stroke-dasharray="5 6"/><path fill="#161c19" d="M15 307h42v22H15zm218 0h42v22h-42z"/>'+
+ '<circle cx="87" cy="114" r="9" fill="#faf7e3" stroke="#484d43" stroke-width="3"/><circle cx="203" cy="114" r="9" fill="#faf7e3" stroke="#484d43" stroke-width="3"/>':
+ '<path d="M15 19H195L188 182 140 270H70L22 182Z" fill="#e1e4dc" fill-opacity=".72" stroke="#636969" stroke-width="4"/>'+
+ '<path d="M22 99Q56 93 98 99T188 94L182 182 136 269H74L28 181Z" fill="url(#beans)"/>'+
+ '<path d="M33 21L41 182 79 269M165 22L157 181 131 266" stroke="#fff" opacity=".48" stroke-width="9" fill="none"/>'+
+ '<rect x="6" y="4" width="198" height="20" rx="9" fill="url(#knob)"/><rect x="63" y="253" width="84" height="36" rx="4" fill="url(#chrome)"/>'+
+ '<rect x="34" y="278" width="142" height="37" rx="10" fill="url(#knob)"/><rect x="22" y="307" width="166" height="78" rx="16" fill="url(#chrome)"/>'+
+ '<path d="M23 341H187L179 565H31Z" fill="url(#knob)"/><rect x="52" y="323" width="106" height="63" rx="9" fill="#181e20" stroke="#85877e" stroke-width="3"/><rect x="69" y="333" width="72" height="28" rx="3" fill="#cee2d5"/>'+
+ '<path d="M79 377h51v59h-51zM64 488h82v13H64zM84 433h42v12H84z" fill="url(#steel)"/><path d="M74 483l-13 40m72-40 13 40" stroke="#c4c6c0" stroke-width="10" fill="none"/>'+
+ '<rect x="20" y="560" width="170" height="33" rx="6" fill="url(#steel)"/><rect x="7" y="580" width="196" height="28" rx="12" fill="url(#knob)"/>';
+ const grad=(id,colors)=>'<linearGradient id="'+id+'">'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="#'+c+'"/>').join('')+'</linearGradient>';
+ const defs=grad('chrome',['6d706d','fffdee','c7ccc7','828783','ebeae1','aaa99f'])+grad('steel',['363d3e','aaa9a1','888e8b','c1c6c0','606563'])+grad('knob',['0c1012','414548','181f21','101516','303638'])+grad('green',['0a3128','416357','143a2d','103527'])+
+ '<pattern id="beans" width="23" height="18" patternUnits="userSpaceOnUse"><rect width="23" height="18" fill="#33221b"/><ellipse cx="9" cy="6" rx="8" ry="5" fill="#68452d" transform="rotate(-23 9 6)"/><ellipse cx="17" cy="14" rx="7" ry="4" fill="#4a2d1f"/></pattern>';
+ const dims=t===27?'290" height="338':'210" height="615';
+ return img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+dims+'"><defs>'+defs+'</defs>'+drawing+'</svg>'))
+}
+const micra=equipment(27),leon=equipment(28);
+function adaptKit(p){
+ const j=p.items.findIndex(a=>a.t===12&&a.n==='Cafetera'&&a.w===65&&a.x===489&&a.y===542&&a.v===0&&a.z===0&&!a.r&&!a.h&&!a.d&&!a.photo&&!a.u&&a.p==null);
+ if(j!==-1&&p.items.length<80&&!p.items.some(a=>machine(a.t)))p.items.splice(j,1,...sketch().filter(a=>machine(a.t)));
+ return p
+}
+
 function sketch(){
  const placed=(t,v,z,x,y,w)=>Object.assign(piece(t,x,y,w),{v,z});
  const counter=(t,x,w)=>{const a=placed(t,0,0,x,0,w);a.y=Math.round(632-w*scale*types[t][2][3]/types[t][2][2]/2);return a};
  const shelf=(t,y,w)=>{let r=types[t][2];return placed(t,2,9,515,Math.round(y-w*3.7*r[3]/r[2]/2),w)};
  return [
  placed(26,0,16,768,317,273),placed(10,0,5,768,214,105),
- counter(12,489,65),counter(13,725,56),counter(14,911,40),counter(15,1081,45),
+ counter(27,452,29),counter(28,555,21),counter(13,725,56),counter(14,911,40),counter(15,1081,45),
  placed(26,0,16,768,651,273),
  placed(21,0,2,526,809,43),placed(22,0,2,768,809,45),placed(23,0,2,1010,809,43),
  placed(25,1,6,774,518,26),placed(24,1,7,1111,764,49),
@@ -60,10 +99,11 @@ const syrups=['Vainilla','Caramelo','Chocolate blanco','Chocolate negro','Fresa'
 const milks=['Avena','Entera','Sin lactosa','Coco','Almendra'];
 const tasks=[
  ['Fachada y carteles',['Rótulo de Raíz y Grano','Guirnalda natural superior','Guirnalda natural de la barra','Cartel «Dónde estamos»','Cartel «Bebidas»','Cartel «Quiénes somos»','Caballete «Hay café»','Folleto de comida o pizarra']],
- ['Mostrador',['Cafetera','Expositor de cookies','Bollería envasada','Escalera para exponer café','Bolsas de café','Cookies en paquetes de tres','Bizcocho o panettone']],
+ ['Mostrador',['La Marzocco Linea Micra','Expositor de cookies','Bollería envasada','Escalera para exponer café','Bolsas de café','Cookies en paquetes de tres','Bizcocho o panettone']],
  ['Zona de preparación',['Nevera para hielo y leche','Hielo','Carrito de leches','Agua para el americano','Café de especialidad','Matcha','Chai','Chocolate']],
  ['Leches y bebidas vegetales',milks],['Siropes',syrups],
- ['Vasos y complementos',['Vasos para frío','Vasos para caliente · tamaño 1','Vasos para caliente · tamaño 2','Tapas','Pajitas','Azúcar','Sacarina','Cacao','Canela']]
+ ['Vasos y complementos',['Vasos para frío','Vasos para caliente · tamaño 1','Vasos para caliente · tamaño 2','Tapas','Pajitas','Azúcar','Sacarina','Cacao','Canela']],
+ ['Molino',['Ceado Leon 800']]
 ];
 const taskCount=tasks.flatMap(t=>t[1]).length;
 function planFields(p){
@@ -124,7 +164,7 @@ function spot(a,z){
  const h=size(a)[1];
  const locations=[[768,470],[768,785],[768,810],[492,153],[768,178],[768,290-h/2],[768,337],[768,738],[768,103],[515,325-h/2],[1102,478],[1079,930],[768,528],[255,460],[768,675],[768,328],[768,321],[768,140]];
  let [x,y]=locations[z]||[768,493];
- if((z===0||z===6)&&[3,5,6].includes(a.t))y=(z===0?635:553)-h/2;
+ if((z===0||z===6)&&([3,5,6].includes(a.t)||machine(a.t)))y=(z===0?635:553)-h/2;
  a.x=x;a.y=clamp(y,Math.min(h/2,490),H-Math.min(h/2,490))
 }
 function summaryFit(a,z){
@@ -133,6 +173,7 @@ function summaryFit(a,z){
  let text=fails?fails[1]:unknown?(lines[0][0]?'El ancho cabe. Añade '+(k==='depth'?'el fondo':'el alto')+'.':'Añade la medida'):lines.map(l=>l[1]).join(' · ');
  if(!fails&&!unknown&&z===9)text='Sobran '+fmt(97-a.w)+' cm de ancho y '+fmt(20-a.d)+' de fondo. Comprueba el alto.';
  if(!fails&&!unknown&&z===12)text='Comprueba el paso libre y el espacio útil.';
+ if(machine(a.t)&&[0,6].includes(z)&&!fails){label='Falta medir la barra';text='Comprueba el fondo útil y el espacio para trabajar.'}
  if(a.r&&k!=='line')text+=' Sin contar el giro.';
  return {label,text,status:fails?'bad':unknown?'ask':'ok',place:zones[z][0]+' · '+fmt(w)+(h?' × '+fmt(h):'')+' cm'}
 }
@@ -150,8 +191,8 @@ const anchors=[
  [[9,521,258,'Estante superior'],[9,521,458,'Estante central'],[9,521,658,'Estante inferior'],[10,1100,430,'Puerta']],
  [[12,612,502,'Suelo'],[12,972,502,'Suelo']]
 ];
-const candid=[12,13,14,15,2,1,3,5,26,10,9,4,16,17,18,19,20,21,22,23,24,25,0,6,7,8];
-const recommended={5:[2,1,10,4,8],0:[12,13,14,15,3,5,2,6,1,7],2:[21,22,23,7,10,1,2],8:[9,0,4],6:[25,13,14,1,3,2,7],7:[24,10,1,7],9:[18,19,20,5,6,3,8],10:[1,4,2,7],12:[3,6,5]};
+const candid=[27,28,13,15,14,2,1,3,5,26,10,9,4,16,17,18,19,20,21,22,23,24,25,0,6,7,8];
+const recommended={5:[2,1,10,4,8],0:[27,28,13,15,14,3,5,2,6,1,7],2:[21,22,23,7,10,1,2],8:[9,0,4],6:[25,13,14,1,3,2,7],7:[24,10,1,7],9:[18,19,20,5,6,3,8],10:[1,4,2,7],12:[3,6,5]};
 function uiState(){
  const selected=!!active(),shopping=mode==='list',onMenu=mode==='menu';
  if(selected||shopping||measures||onMenu){showcase=false;document.body.classList.remove('showcase')}
@@ -182,7 +223,7 @@ function newItem(t,where=focusZone){
  if(!where&&z===2&&a.w<90)a.x=1085;
  if([0,6].includes(z)&&[3,5,6].includes(t))a.x=where?where[1]:768;
  if([0,6].includes(z)&&![3,5,6,0,9].includes(t)&&where)a.x=where[1];
- if([0,6,18].includes(z)&&t>=12&&t<=25)a.y=clamp((z===0?632:z===6?553:862)-size(a)[1]/2,0,H);
+ if([0,6,18].includes(z)&&((t>=12&&t<=25)||machine(t)))a.y=clamp((z===0?632:z===6?553:862)-size(a)[1]/2,0,H);
  return a
 }
 function drawSample(g,a){
@@ -251,7 +292,10 @@ function catalogUI(p){
  b.className='tile';b.dataset.type=t;
  const i=document.createElement('img');i.alt='';i.src=focusZone?thumbnail(view,a):previews[t];
  const name=document.createElement('span');name.textContent=types[t][0];
- b.append(i,name);b.onclick=()=>add(a);grid.append(b)
+ b.append(i,name);
+ const already=machine(t)?items().findIndex(item=>item.t===t):-1;
+ if(already>=0){b.setAttribute('aria-label','Ver '+types[t][0]+' en la caseta');b.classList.add('inKit')}
+ b.onclick=()=>already>=0?select(already):add(a);grid.append(b)
  }
  const other=document.createElement('button');other.id='new';other.className='tile';
  other.innerHTML='<i>'+icon('plus')+'</i><span>Otro producto</span>';
@@ -283,6 +327,7 @@ function sizeCard(a){
  let message=fails?fails[1]:estimate?'Alto estimado de '+fmt(assumed)+' cm. Confirma la medida.':pending?'Añade la medida del producto.':k==='line'?lines[0][1]:z===12?'Mide también el interior libre.':z===9?'Comprueba el alto entre baldas.':k==='step'?'Deja libre el paso.':'Sin contar giro, soportes ni otras piezas.';
  if(k==='room'){title=fails?'Demasiado alto':'Confirma el espacio';message='Comprueba ancho, fondo y paso libre en la caseta.'}
  if(a.t>=12&&a.t<=20&&!fails&&!a.h&&k!=='room'&&k!=='depth'){title='Tamaño orientativo';message='Introduce las medidas reales del producto.'}
+ if(machine(a.t)&&[0,6].includes(z)&&!fails){title='Falta medir la barra';message='Fondo de la pieza · '+(a.d?fmt(a.d)+' cm':'pendiente')+'. Deja espacio para trabajar.'}
  const result=$('verdict'),available=w,used=k==='step'?a.h:a.w;
  result.className=fails?'bad':pending?'ask':'ok';
  result.innerHTML='<span class="signal">'+(fails?'×':pending?'?':'✓')+'</span><span class="reading"><strong>'+title+'</strong><span>'+name+' · '+fmt(w)+(h?' × '+fmt(h):'')+' cm</span><small>'+message+'</small></span>';
@@ -374,6 +419,11 @@ function decoratePanel(a){
  box.append(price);
  while(p.firstChild)box.append(p.firstChild);
  quick.append(half);
+ if(machine(a.t)){
+   const spec=document.createElement('p'),dims=specs[a.t];spec.className='machineFacts';
+   spec.textContent=(a.t===27?'La Marzocco Linea Micra':'Molino Ceado Leon 800')+' · '+fmt(dims[0])+' cm de ancho, '+fmt(dims[1])+' de alto y '+fmt(dims[2])+' de fondo según ficha.';
+   quick.append(spec)
+ }
  const act=document.createElement('div');act.className='quickActions';act.append($('remove')||controls.firstElementChild,row.lastElementChild);
  p.append(quick,act,box,fitButton);
  box.append(fit);
@@ -483,6 +533,7 @@ function metrics(a,z){
  let result=[check('Ancho',wide,w)];
  if(kind==='roof'&&w<=wide){other=65*(1-w/290);result.push(check('Alto con la pieza centrada ('+fmt(other)+' cm)',other,h))}
  else result.push(kind==='depth'?check('Fondo',other,d):check('Alto',other,h));
+ if(machine(a.t)&&[0,6].includes(z))result.push([null,'Mide la barra · fondo de la pieza '+(d?fmt(d)+' cm':'pendiente')]);
  return result
 }
 function comparison(a,z){
@@ -534,7 +585,7 @@ function guide(){
 }
 
 const photos=new Map(),previews=[],key='ryg.caseta.lu.v1';
-function piece(t,x=768,y=493,w=types[t][1],r=0){return {t,x,y,w,r,n:types[t][0],p:types[t][4]??null,u:types[t][5]||'',txt:t===10?'Raíz y Grano':'',photo:''}}
+function piece(t,x=768,y=493,w=types[t][1],r=0){return {t,x,y,w,r,...(machine(t)?{h:specs[t][1],d:specs[t][2]}:{}),n:types[t][0],p:types[t][4]??null,u:types[t][5]||'',txt:t===10?'Raíz y Grano':'',photo:''}}
 function initial(){return [piece(0,766,316),piece(9,770,338),piece(1,768,192,50),piece(2,439,400,28,-10),piece(2,1092,400,28,10),piece(4,336,318,33),piece(4,1199,318,33),piece(3,405,558,36),piece(6,512,589,33),piece(5,1110,574,23),piece(10,768,790,119)].map(a=>{if(a.t===1)a.z=5;if(a.t===10)a.z=2;return a})}
 let project={items:sketch(),limit:null,...planFields({})},idx=-1,mode='catalog',past=[],future=[],measures=false,drag,timer;
 const clone=x=>JSON.parse(JSON.stringify(x)),items=()=>project.items,active=()=>items()[idx];
@@ -558,6 +609,7 @@ function size(a){let v=viewOf(a),u=scales[v],w=a.w*u,i=photo(a),c=types[a.t][2];
 function paint(g,a,w,h){
  let t=a.t,i=photo(a),src=types[t][2];g.save();g.translate(-w/2,-h/2);
  if(i?.naturalWidth)g.drawImage(i,0,0,w,h);
+ else if(machine(t))g.drawImage(t===27?micra:leon,0,0,w,h);
  else if(t>=12&&t<=20)g.drawImage(kit,...src,0,0,w,h);
  else if(t>=21&&t<=25)boardArt(g,t,w,h);
  else if(t===0||t===26){for(let j=0;j<3;j++)g.drawImage(sheet,...src,j*w*.31,0,w*.38,h)}
@@ -833,37 +885,37 @@ function canvaAddress(value){
 function savedCanva(){
  try{return canvaAddress(localStorage.getItem(canvaKey))}catch{return ''}
 }
-function canvaDialog(){
- const address=savedCanva();
- modal(address?'Otra copia en Canva':'Mi carta en Canva',
- '<p class="startCanva">Usa tu propia cuenta de Canva. La carta se guardará allí como una copia.</p>'+
- '<button class="wide primary" id="downloadCanva">'+icon('down')+' 1. Descargar mi carta</button><div id="downloadStatus" role="status"></div>'+
- '<a id="openCanva" class="wide line" href="https://www.canva.com/es_es/editor-pdf/" target="_blank" rel="noopener noreferrer">2. Abrir Canva '+icon('out')+'</a>'+
- '<p class="canvaHint">En Canva, inicia sesión y pulsa <strong>Sube tu archivo PDF</strong>. Elige la carta en Descargas.</p>'+
- '<details class="designLink"><summary>'+(address?'Cambiar o quitar el enlace':'Ya tengo la carta en Canva')+'</summary><p>Copia el enlace de edición en Canva y pégalo aquí. Podrás volver con un toque desde este navegador.</p>'+
- '<label>Enlace de edición<input type="url" autocomplete="off" id="canvaUrl" maxlength="1600" placeholder="https://www.canva.com/design/…" value="'+esc(address)+'"></label><div role="alert" id="linkProblem"></div><button id="keepLink" class="wide primary">Guardar enlace</button>'+(address?'<button id="forgetLink" class="wide line">Quitar enlace de este dispositivo</button>':'')+'</details>'+
- '<p class="copyNote">Los cambios de Canva y de la web se guardan por separado.</p>');
- $('downloadCanva').onclick=()=>{
-   try{file('Carta-Raiz-y-Grano.pdf',cartaPDF());$('downloadStatus').textContent='Archivo · Carta-Raiz-y-Grano.pdf';$('downloadCanva').className='wide line';$('openCanva').className='wide primary'}
-   catch(e){$('downloadStatus').textContent=e.message}
- };
- $('openCanva').onclick=()=>{
-   const details=document.querySelector('.designLink');
-   if(!address){details.querySelector('summary').textContent='Guardar mi enlace de Canva';details.open=true}
- };
- function setLink(v){
-   try{
-     if(v)localStorage.setItem(canvaKey,v);else localStorage.removeItem(canvaKey)
-   }catch{$('linkProblem').textContent='El navegador no permite guardar el enlace.';return}
-   closeModal();panel();$('canva').focus();toast(v?'Enlace guardado en este navegador':'Enlace quitado')
- }
- $('keepLink').onclick=()=>{
-   const address=canvaAddress($('canvaUrl').value);
-   if(address)setLink(address);
-   else{$('linkProblem').textContent='Abre el diseño en Canva y pega su dirección de edición, que termina en /edit.';$('canvaUrl').focus()}
- };
- if($('forgetLink'))$('forgetLink').onclick=()=>setLink('')
+const canvaService='https://raiz-caseta-canva.vercel.app/api/canva';
+async function connectCanva(){
+ const b=$('canva');if(b.disabled)return;
+ b.disabled=true;b.textContent='Abriendo Canva…';
+ try{
+   const response=await fetch(canvaService+'?status',{cache:'no-store',signal:AbortSignal.timeout(9000)});
+   if(!response.ok)throw Error();
+   const {ready}=await response.json();
+   if(!ready){b.dataset.pending='true';
+     modal('Canva pendiente de activación','<p>Raíz todavía tiene que activar la conexión. Podrás abrir la carta aquí con tu cuenta de Canva cuando esté lista.</p><button id="continueMenu" class="primary wide">Seguir editando la carta</button>');
+     $('continueMenu').onclick=closeModal;return
+   }
+   delete b.dataset.pending;const data=await new Promise((resolve,reject)=>{
+     const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(cartaPDF())
+   });
+   const form=document.createElement('form'),input=document.createElement('input');
+   form.method='post';form.action=canvaService;input.type='hidden';input.name='pdf';input.value=data;
+   form.append(input);document.body.append(form);form.submit();form.remove();
+ }catch(e){toast(e.message?.startsWith('Cambia el carácter')?e.message:'No se pudo conectar con Canva. Inténtalo otra vez.')}
+ finally{b.innerHTML=b.dataset.pending?'Canva · Pendiente':'Editar en Canva '+icon('out');b.disabled=false}
 }
+
+async function canvaStatus(button){
+ try{
+   const r=await fetch(canvaService+'?status',{cache:'no-store',signal:AbortSignal.timeout(7000)});
+   if(r.ok&&!(await r.json()).ready&&button.isConnected&&!button.disabled){
+     button.dataset.pending='true';button.textContent='Canva · Pendiente'
+   }
+ }catch{}
+}
+
 const pencil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16.8 3.2a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L8 20l-5 1zM14 6l4 4"/></svg>';
 function dishes(list,extra=false){
  return '<div class="dishes">'+(extra?'<div class="menuRow priceHead" aria-hidden="true"><span></span><span>Base</span><span>Con sirope</span></div>':'')+list.map(i=>{
@@ -875,16 +927,17 @@ function menuUI(p){
  const address=savedCanva();
  if(tab==='posters')postersUI(p);
  else{
- const action=address?'<a class="primary" id="canva" target="_blank" rel="noopener noreferrer" href="'+esc(address)+'">Editar en Canva '+icon('out')+'</a>':'<button class="primary" aria-haspopup="dialog" id="canva">Usar mi Canva '+icon('out')+'</button>';
+ const action='<button class="primary" id="canva">Editar en Canva '+icon('out')+'</button>';
  p.innerHTML='<div class="menuActions direct">'+action+'<button class="line" id="printNow">Imprimir</button></div>'+
- (address?'<button class="flat canvaOptions" id="copyCanva">Nueva copia o cambiar enlace</button>':'')+
+ (address?'<a class="flat canvaOptions" rel="noreferrer" href="'+esc(address)+'">Abrir mi diseño anterior</a>':'')+
  '<p id="menuTip">Toca un producto para cambiar su nombre o precio.</p>'+
  '<article id="paperMenu"><div class="menuHead"><img alt="" src="/brand/emblema-crema.png"><div><h2>Raíz y Grano</h2><strong>Specialty coffee</strong><p>Hecho con amor · Natural</p></div></div>'+
  '<div class="foodGrid"><section><h3>Café de especialidad</h3>'+dishes([0,5,1,2,3,4],true)+
  '<h3>Matcha y chai</h3>'+dishes([6,7,8,9,10,11],true)+'<p>Matcha natural, vainilla o chocolate.<br>Chai natural, vainilla o caramelo.</p></section>'+
  '<section><h3>Para acompañar</h3>'+dishes([12,13])+'<h3>Siropes</h3>'+dishes([14])+'<p>'+syrups.join(' · ')+'</p><h3>Leches y bebidas vegetales</h3><p>'+milks.join(' · ')+'</p></section></div></article>'+
- '<button class="wide line" id="prices">Editar todos los precios</button>';
- $(address?'copyCanva':'canva').onclick=canvaDialog;$('prices').onclick=priceEditor;$('printNow').onclick=()=>printSheets([0]);
+ '<button class="wide line" id="prices">Editar todos los precios</button><button class="wide line" id="pdfSave">Guardar una copia en PDF</button>';
+ $('pdfSave').onclick=()=>{try{file('Carta-Raiz-y-Grano.pdf',cartaPDF())}catch(e){toast(e.message)}};
+ $('canva').onclick=connectCanva;canvaStatus($('canva'));$('prices').onclick=priceEditor;$('printNow').onclick=()=>printSheets([0]);
  p.querySelectorAll('[data-dish]').forEach(b=>b.onclick=()=>editDish(+b.dataset.dish))
  }
  subNav(p,[['menu','Carta'],['posters','Carteles']],tab,k=>tab=k)
@@ -919,7 +972,7 @@ function editDish(i){
 
 function showCanva(){
  $('menu').click();
- if(savedCanva())$('canva').focus();else canvaDialog()
+ $('canva').focus();
 }
 function priceEditor(){
  modal('Precios de la carta','<p>Importes en euros. El suplemento se suma a las bebidas con sirope. Los cambios se guardan en este diseño.</p><div id="priceEdit">'+priceRows.map((_,i)=>'<label>'+esc(productName(i))+'<input id="p'+i+'" type="number" step=".01" min="0" max="1000" inputmode="decimal" required value="'+(basePrice(i)/100).toFixed(2)+'"></label>').join('')+'</div><button id="savePrices" class="wide primary">Guardar precios</button>');
@@ -945,7 +998,7 @@ function poster(i){
  for(let j=0;j<7;j++)for(let sign of [1,-1]){g.fillStyle=j%2?'#748d5c':'#96a96c';g.beginPath();g.ellipse(32+j*23,sign*20,34,11,sign*.91,0,Math.PI*2);g.fill()}
  for(let j=0;j<3;j++){g.fillStyle='#be4c2b';g.beginPath();g.arc(84+j*12,j%2?-13:3,11,0,Math.PI*2);g.fill()}g.restore()
  }
- function product(t,x,y,w){const bounds=types[t][2],h=w*bounds[3]/bounds[2];g.drawImage(kit,...bounds,x,y,w,h)}
+ function product(t,x,y,w){if(t===12){g.drawImage(micra,x+w*.07,y+w*.35,w*.48,w*.56);g.drawImage(leon,x+w*.61,y,w*.31,w*.91);return}const bounds=types[t][2],h=w*bounds[3]/bounds[2];g.drawImage(kit,...bounds,x,y,w,h)}
  function badge(y){g.drawImage(emblem,58,y+14,78,109);type('Raíz y Grano',165,y+66,52,cream,'left',530,true);type('SPECIALTY COFFEE',166,y+108,24,cream);sprig(674,y+12,.92)}
  function amount(idx,y){type(productName(idx),57,y,28,ink,'left',382);type(rate(idx),idx<12?532:742,y,28,ink,'right',165);if(priceRows[idx][2])type(rate(idx,true),742,y,28,ink,'right',165);else if(idx<12)type('—',742,y,25,'#776951','right')}
  block(0,0,800,1132,paper);
@@ -965,11 +1018,11 @@ function poster(i){
  if(i===1){
  product(15,240,371,315);type('UFV',400,795,106,clay,'center',640,true);type('Universidad Francisco de Vitoria',400,851,36,ink,'center');type('Todo el año',400,917,47,ink,'center',640,true)
  }else{
- product(12,161,374,480);type('Café de especialidad',400,866,54,clay,'center',700,true);type('Hecho con amor · Natural',400,922,37,ink,'center')
+ product(12,176,372,448);type('Café de especialidad',400,866,54,clay,'center',700,true);type('Hecho con amor · Natural',400,922,37,ink,'center')
  }
  sprig(38,1083,-.56);type('RAÍZ Y GRANO',400,1066,37,cream,'center');sprig(760,1083,3.7)
  }else if(i===4){
- block(0,0,800,1132,ink);badge(10);type('HAY',400,393,202,cream,'center',660,true);type('CAFÉ',400,658,236,cream,'center',700,true);product(12,208,729,384)
+ block(0,0,800,1132,ink);badge(10);type('HAY',400,393,202,cream,'center',660,true);type('CAFÉ',400,658,236,cream,'center',700,true);product(12,208,712,384)
  }else if(i===5){
  for(let side=0;side<2;side++){
  g.save();if(side){g.translate(800,1132);g.rotate(Math.PI)}
@@ -1006,8 +1059,8 @@ window.addEventListener('afterprint',()=>{for(const canvas of $('printArea').chi
 
 
 async function init(){
- try{let s=localStorage.getItem(key);if(s){project=clean(JSON.parse(s));if(items().length)view=viewOf(items()[0])}}catch{}
- await Promise.all([kit.decode(),mark.decode(),bg.decode(),sheet.decode(),emblem.decode(),document.fonts.load('700 36px Playfair').catch(()=>{}),document.fonts.load('600 18px Archivo').catch(()=>{})]);
+ try{let s=localStorage.getItem(key);if(s){project=adaptKit(clean(JSON.parse(s)));if(items().length)view=viewOf(items()[0])}}catch{}
+ await Promise.all([micra.decode(),leon.decode(),kit.decode(),mark.decode(),bg.decode(),sheet.decode(),emblem.decode(),document.fonts.load('700 36px Playfair').catch(()=>{}),document.fonts.load('600 18px Archivo').catch(()=>{})]);
  previewViews();for(let i=0;i<types.length;i++)previews.push(preview(i));
  refresh();await shared();
  if(location.hash==='#canva')showCanva();else if(location.hash==='#carta')$('menu').click();if(location.hash==='#preparar')$('list').click();if(location.hash==='#carteles'){tab='posters';showSection('menu')}
