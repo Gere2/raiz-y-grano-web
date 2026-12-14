@@ -1,6 +1,6 @@
 'use strict';
 const $=s=>document.getElementById(s), money=n=>n.toLocaleString('es-ES',{style:'currency',currency:'EUR'}),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clamp=(n,a,b)=>Math.max(a,Math.min(b,+n||0));
-const icons={menu:'M3 6h18M3 12h18M3 18h18',spark:'M10 3c0 6 3 9 8 9-5 0-8 3-8 9 0-6-3-9-8-9 5 0 8-3 8-9Zm9-2v6m-3-3h6',camera:'M3 6h4l2-3h6l2 3h4v15H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',yes:'m4 12 5 5L20 6',expand:'m5 15 7-7 7 7',zoom:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6M7 10h6M10 7v6',shrink:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6M7 10h6',share:'M12 16V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2',undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',redo:'m15 5 6 6-6 6m6-6H10q-7 0-7 8',ruler:'M3 7h18v10H3zM7 7v5m5-5v3m5-3v5',layers:'m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',bag:'M4 8h16l1 13H3zM8 10V7a4 4 0 0 1 8 0v3',x:'m6 6 12 12M6 18 18 6',plus:'M4 12h16M12 4v16',out:'M13 4h7v7m0-7-10 10M9 5H4v15h15v-5',back:'M19 12H4m6-6-6 6 6 6',copy:'M9 9h12v12H9zM15 6V3H3v12h3',bin:'M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4'};
+const icons={cup:'M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a3 3 0 0 1 0 6h-2M6 3l1 3M10 3l1 3M14 3l1 3',menu:'M3 6h18M3 12h18M3 18h18',spark:'M10 3c0 6 3 9 8 9-5 0-8 3-8 9 0-6-3-9-8-9 5 0 8-3 8-9Zm9-2v6m-3-3h6',camera:'M3 6h4l2-3h6l2 3h4v15H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',yes:'m4 12 5 5L20 6',expand:'m5 15 7-7 7 7',zoom:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6M7 10h6M10 7v6',shrink:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6M7 10h6',share:'M12 16V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2',undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',redo:'m15 5 6 6-6 6m6-6H10q-7 0-7 8',ruler:'M3 7h18v10H3zM7 7v5m5-5v3m5-3v5',layers:'m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',bag:'M4 8h16l1 13H3zM8 10V7a4 4 0 0 1 8 0v3',x:'m6 6 12 12M6 18 18 6',plus:'M4 12h16M12 4v16',out:'M13 4h7v7m0-7-10 10M9 5H4v15h15v-5',back:'M19 12H4m6-6-6 6 6 6',copy:'M9 9h12v12H9zM15 6V3H3v12h3',bin:'M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4'};
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>';
 document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
 const types=[
@@ -17,6 +17,79 @@ const types=[
 ['Rótulo',112,null,'cartel madera personalizado grabado'],
 ['Foto propia',42,null,'decoración navideña madera verde']];
 const W=1536,H=1024,scale=940/290,board=$('board'),ctx=board.getContext('2d'),img=src=>{let i=new Image;i.src=src;return i},bg=img('puesto.webp'),sheet=img('adornos.webp'),emblem=img('/brand/emblema-crema.png');
+// Las anchuras de piezas son referencias de dibujo, no medidas de proveedor.
+const kit=img('cafeteria.webp'),mark=img('/brand/emblema.png');
+const stock=[
+ ['Cafetera',65,[31,65,380,325],'cafetera profesional dos grupos'],
+ ['Vitrina de cookies',54,[433,76,377,305],'vitrina mostrador galletas metacrilato'],
+ ['Bollería envasada',42,[839,90,399,261],'bolsas transparentes bollería'],
+ ['Expositor de café',44,[26,427,385,408],'escalera expositora madera mostrador 3 niveles'],
+ ['Nevera de leche',49,[475,430,302,405],'nevera bebidas sobremesa'],
+ ['Carrito de leches',47,[865,426,346,410],'carrito cocina madera ruedas'],
+ ['Siropes',37,[28,884,387,326],'dispensador de siropes café'],
+ ['Vasos y tapas',37,[424,888,391,322],'organizador vasos tapas pajitas'],
+ ['Matcha, chai y cacao',37,[831,935,411,256],'tarros cristal tapa madera'],
+ ['Dónde estamos',43,[0,0,500,680],'marco para cartel'],
+ ['Bebidas',45,[0,0,500,680],'portacartel carta bebidas'],
+ ['Quiénes somos',43,[0,0,500,680],'portacartel kraft'],
+ ['Hay café',49,[0,0,500,730],'pizarra caballete de madera'],
+ ['Carta de comida',26,[0,0,550,386],'portamenú triangular sobremesa'],
+ ['Guirnalda natural',273,[12,153,399,113],'guirnalda natural de abeto 270 cm']
+];
+types.push(...stock);
+function sketch(){
+ const placed=(t,v,z,x,y,w)=>Object.assign(piece(t,x,y,w),{v,z});
+ const counter=(t,x,w)=>{const a=placed(t,0,0,x,0,w);a.y=Math.round(632-w*scale*types[t][2][3]/types[t][2][2]/2);return a};
+ const shelf=(t,y,w)=>{let r=types[t][2];return placed(t,2,9,515,Math.round(y-w*3.7*r[3]/r[2]/2),w)};
+ return [
+ placed(26,0,16,768,317,273),placed(10,0,5,768,214,105),
+ counter(12,489,65),counter(13,725,56),counter(14,911,40),counter(15,1081,45),
+ placed(26,0,16,768,651,273),
+ placed(21,0,2,526,809,43),placed(22,0,2,768,809,45),placed(23,0,2,1010,809,43),
+ placed(25,1,6,774,518,26),placed(24,1,7,1111,764,49),
+ shelf(18,325,42),shelf(20,525,44),shelf(19,725,42),
+ placed(16,2,18,786,738,48),placed(17,2,18,338,778,34)
+ ]
+}
+const priceRows=[
+ ['Latte o cappuccino',300,1],['Flat white',350],['Espresso',250],['Espresso doble',300],['Americano',250],['Iced latte',400,1],
+ ['Matcha',350,1],['Matcha frío',400,1],['Chai',350,1],['Chai frío',400,1],['Dirty chai',500],['Chocolate',300],
+ ['3 cookies',400],['Bizcocho o panettone',500],['Sirope extra',50]
+];
+const syrups=['Vainilla','Caramelo','Chocolate blanco','Chocolate negro','Fresa'];
+const milks=['Avena','Entera','Sin lactosa','Coco','Almendra'];
+const tasks=[
+ ['Fachada y carteles',['Rótulo de Raíz y Grano','Guirnalda natural superior','Guirnalda natural de la barra','Cartel «Dónde estamos»','Cartel «Bebidas»','Cartel «Quiénes somos»','Caballete «Hay café»','Folleto de comida o pizarra']],
+ ['Mostrador',['Cafetera','Expositor de cookies','Bollería envasada','Escalera para exponer café','Bolsas de café','Cookies en paquetes de tres','Bizcocho o panettone']],
+ ['Zona de preparación',['Nevera para hielo y leche','Hielo','Carrito de leches','Agua para el americano','Café de especialidad','Matcha','Chai','Chocolate']],
+ ['Leches y bebidas vegetales',milks],['Siropes',syrups],
+ ['Vasos y complementos',['Vasos para frío','Vasos para caliente · tamaño 1','Vasos para caliente · tamaño 2','Tapas','Pajitas','Azúcar','Sacarina','Cacao','Canela']]
+];
+const taskCount=tasks.flatMap(t=>t[1]).length;
+function planFields(p){
+ return {prices:priceRows.map(([,base],i)=>{const x=p.prices?.[i];return Number.isInteger(x)&&x>=0&&x<=100000?x:base}),ready:[...new Set((Array.isArray(p.ready)?p.ready:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<taskCount))]}
+}
+const cash=n=>money(n/100);
+const basePrice=i=>project.prices?.[i]??priceRows[i][1],rate=(i,syrup=false)=>cash(basePrice(i)+(syrup?basePrice(14):0));
+const ink='#193e32',cream='#fff6df',clay='#a44225';
+function boardArt(g,t,w,h){
+ g.save();g.scale(w/600,h/820);
+ const back=t===22||t===24?ink:t===23?clay:cream,fg=back===cream?ink:cream;
+ function block(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+ function words(v,y,s,face='Archivo',x=300,max=525){g.textAlign='center';g.fillStyle=fg;g.font='700 '+s+'px '+face+', sans-serif';g.fillText(v,x,y,max)}
+ if(t===24){block(18,635,65,185,'#a97143');block(512,635,65,185,'#a97143');block(0,0,600,710,'#d7a364');block(26,26,548,658,ink)}
+ else {block(0,0,600,820,back);g.strokeStyle=fg;g.lineWidth=5;g.strokeRect(21,21,558,778)}
+ const logo=fg===ink?mark:emblem;
+ if(logo.naturalWidth)g.drawImage(logo,245,48,110,152);
+ words('RAÍZ Y GRANO',247,41);
+ if(t===21){words('Dónde estamos',362,66,'Playfair');words('UFV',580,172,'Playfair');words('Todo el año',706,59)}
+ if(t===22){words('Bebidas',375,103,'Playfair');['Café','Matcha','Chai','Chocolate'].forEach((v,i)=>words(v,470+i*86,54))}
+ if(t===23){words('Quiénes',378,95,'Playfair');words('somos',492,95,'Playfair');words('SPECIALTY COFFEE',607,44);words('Hecho con amor',685,48);words('Natural',748,45)}
+ if(t===24){words('HAY',421,141,'Playfair');words('CAFÉ',602,165,'Playfair')}
+ if(t===25){words('Para acompañar',395,70,'Playfair');for(let i=12;i<=13;i++)words(priceRows[i][0]+'   '+rate(i),547+(i-12)*139,62)}
+ g.restore()
+}
+
 // Cotas en cm de la ficha técnica. Las ubicaciones de las lejas son esquemáticas.
 const views=['Frente','Lateral','Interior','Planta'];
 const zones=[
@@ -25,7 +98,7 @@ const zones=[
  ['Ventana lateral',1,171,117],['Pared lateral',1,200,210],['Borde lateral',1,200,0,'line'],
  ['Estante',2,97,20,'depth'],['Puerta trasera',2,70,172],['Escalón',2,36,0,'step'],
  ['Planta exterior',3,290,200,'depth'],['Saliente',3,113,0,'line'],['Perímetro exterior',3,980,0,'line'],
- ['Borde frontal',0,290,0,'line'],['Borde de ventana frontal',0,273,0,'line'],['Borde de ventana lateral',1,171,0,'line']
+ ['Borde frontal',0,290,0,'line'],['Borde de ventana frontal',0,273,0,'line'],['Borde de ventana lateral',1,171,0,'line'],['Interior · referencia exterior',2,290,210,'room']
 ];
 const facts=[
  [['Ventana','273 × 117',0],['Barra a suelo','91,3',2],['Cada caída','159',3],['Triángulo','290 × 65',5]],
@@ -36,7 +109,7 @@ const facts=[
 const guidance=['La fachada mide 290 cm de ancho. Cada lado inclinado mide 159 cm, 318 cm entre los dos sin holgura.','Vista lateral esquemática. El hueco es más estrecho que el frontal.','La distribución es ilustrativa. El estante mide 97 cm de ancho y 20 de fondo. Comprueba altura libre y posición de los soportes. Deja libre la puerta.','Los 113 cm son el saliente indicado en la ficha. Comprueba el fondo útil sobre la barra y el paso libre. Las cajas de las piezas representan su base.'];
 let view=0;
 const fmt=n=>n.toLocaleString('es-ES',{maximumFractionDigits:2}),scales=[scale,3.8,3.7,2.52],defaults=[0,6,9,12];
-const viewOf=a=>a.v??0, zoneOf=a=>a.z??([0,9].includes(a.t)&&viewOf(a)<2?16+viewOf(a):viewOf(a)===0&&a.y<292?5:viewOf(a)===0&&a.y>655?2:defaults[viewOf(a)]);
+const viewOf=a=>a.v??0, zoneOf=a=>a.z??([0,9,26].includes(a.t)&&viewOf(a)<2?16+viewOf(a):viewOf(a)===0&&a.y<292?5:viewOf(a)===0&&a.y>655?2:defaults[viewOf(a)]);
 // Miniaturas de las cuatro vistas y pruebas sin duplicar la compra.
 let trial=null;
 const viewButtons=[...document.querySelectorAll('#views button')];
@@ -71,22 +144,22 @@ $('goBack').onclick=()=>present(false);
 $('sendResult').onclick=()=>$('share').click();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&showcase&&!$('dialog').open)present(false)});
 const anchors=[
- [[5,583,242,'Tejado'],[0,790,492,'Ventana'],[2,1082,786,'Frontal']],
+ [[5,505,253,'Tejado'],[0,891,417,'Ventana'],[2,1170,774,'Frontal']],
  [[8,552,105,'Luces'],[6,848,368,'Ventana'],[7,584,737,'Pared']],
  [[9,521,258,'Estante superior'],[9,521,458,'Estante central'],[9,521,658,'Estante inferior'],[10,1100,430,'Puerta']],
  [[12,612,502,'Suelo'],[12,972,502,'Suelo']]
 ];
-const candid=[2,1,3,5,4,0,9,6,7,8,10];
-const recommended={5:[2,1,10,4,8],0:[3,5,2,6,1,7],2:[7,10,1,2],8:[9,0,4],6:[1,3,2,7],7:[10,1,7],9:[5,6,3,8],10:[1,4,2,7],12:[3,6,5]};
+const candid=[12,13,14,15,2,1,3,5,26,10,9,4,16,17,18,19,20,21,22,23,24,25,0,6,7,8];
+const recommended={5:[2,1,10,4,8],0:[12,13,14,15,3,5,2,6,1,7],2:[21,22,23,7,10,1,2],8:[9,0,4],6:[25,13,14,1,3,2,7],7:[24,10,1,7],9:[18,19,20,5,6,3,8],10:[1,4,2,7],12:[3,6,5]};
 function uiState(){
- const selected=!!active(),shopping=mode==='list';
- if(selected||shopping||measures){showcase=false;document.body.classList.remove('showcase')}
- document.body.dataset.page=shopping?'list':measures?'rulers':trial?'trial':selected?'edit':'decor';
+ const selected=!!active(),shopping=mode==='list',onMenu=mode==='menu';
+ if(selected||shopping||measures||onMenu){showcase=false;document.body.classList.remove('showcase')}
+ document.body.dataset.page=onMenu?'menu':shopping?'list':measures?'rulers':trial?'trial':selected?'edit':'decor';
  document.body.dataset.view=view;
  $('measure').setAttribute('aria-pressed',measures);
- $('catalog').setAttribute('aria-pressed',!shopping&&!measures);
- $('list').setAttribute('aria-pressed',shopping);
- $('hint').textContent=showcase?'Elige una vista para verla en grande':trial?'Prueba otra vista o elige «Colocar aquí»':selected?'Arrastra la pieza o pruébala en otra vista':measures?'Toca una medida para comparar':focusZone?'Toca una foto para colocar el adorno':'Toca un + para decorar esa zona';
+ $('catalog').setAttribute('aria-pressed',!shopping&&!measures&&!onMenu);
+ $('list').setAttribute('aria-pressed',shopping);$('menu').setAttribute('aria-pressed',onMenu);
+ $('hint').textContent=showcase?'Elige una vista para verla en grande':trial?'Prueba otra vista o elige «Colocar aquí»':selected?'Arrastra la pieza o pruébala en otra vista':measures?'Toca una medida para comparar':focusZone?'Toca una foto para colocar el adorno':view===3?'Ubicaciones orientativas · Toca una pieza para editarla':'Toca un + para decorar esa zona';
  $('sideName').textContent='Medidas · '+views[view];
 }
 function newItem(t,where=focusZone){
@@ -94,9 +167,11 @@ function newItem(t,where=focusZone){
  if(t===11)a.n='Mi producto';
  let z=where?where[0]:zoneOf(a);
  if(!where&&view===0&&[1,2].includes(t))z=5;
- if(!where&&view===0&&[7,10].includes(t))z=2;
- if([0,9].includes(t)&&view<2)z=view===0?16:(z===8?8:17);
- if(![0,9].includes(t)&&z===8)z=6;
+ if(!where&&view===0&&[7,21,22,23].includes(t))z=2;
+ if(!where&&view===0&&t===10)z=5;
+ if(view===2&&[16,17].includes(t))z=18;
+ if([0,9,26].includes(t)&&view<2)z=view===0?16:(z===8?8:17);
+ if(![0,9,26].includes(t)&&z===8)z=6;
  a.z=z;spot(a,z);
  if(where&&z===9){a.y=clamp(where[2]+67-size(a)[1]/2,0,H)}
  if(where&&z===12)a.x=where[1];
@@ -106,6 +181,7 @@ function newItem(t,where=focusZone){
  if(!where&&z===2&&a.w<90)a.x=1085;
  if([0,6].includes(z)&&[3,5,6].includes(t))a.x=where?where[1]:768;
  if([0,6].includes(z)&&![3,5,6,0,9].includes(t)&&where)a.x=where[1];
+ if([0,6,18].includes(z)&&t>=12&&t<=25)a.y=clamp((z===0?632:z===6?553:862)-size(a)[1]/2,0,H);
  return a
 }
 function drawSample(g,a){
@@ -132,7 +208,7 @@ function thumbnail(v,example){
  x=clamp(example.x,w/2,W-w/2);y=clamp(example.y,w*.32,H-w*.32)
  }
  g.translate(c.width/2,c.height/2);g.scale(c.width/w,c.width/w);g.translate(-x,-y);
- frame(g,v);
+ frame(g,v);if(v===3)drawPlan(g);
  items().forEach((a,i)=>{if(viewOf(a)===v&&i!==idx)drawSample(g,a)});
  const selected=example||tryOther(v);if(selected)drawSample(g,selected);
  return c.toDataURL('image/webp',.88)
@@ -141,7 +217,7 @@ let repaint=0;
 function refreshViews(){
  if(repaint)cancelAnimationFrame(repaint);
  repaint=requestAnimationFrame(()=>{
- repaint=0;if(drag||mode==='list')return;
+ repaint=0;if(drag||mode==='list'||mode==='menu')return;
  viewButtons.forEach((b,v)=>{const i=b.querySelector('img');if(i)i.src=thumbnail(v)})
  })
 }
@@ -159,14 +235,14 @@ function showPins(){
  Array.from(area.children).forEach((b,i)=>{
  b.setAttribute('aria-pressed',focusZone===anchors[view][i]);
  const [,x,y]=anchors[view][i];
- const occupied=items().some(a=>viewOf(a)===view&&Math.hypot(a.x-x,a.y-y)<80);
+ const occupied=items().some(a=>viewOf(a)===view&&Math.hypot(a.x-x,a.y-y)<78);
  b.style.left=((x+(occupied?(x>900?-160:155):0))*100/W)+'%'
  })
 }
 function catalogUI(p){
  const z=focusZone?.[0],subset=[...new Set([...(recommended[z]||[]),...candid])];
  document.body.classList.toggle('picked',!!focusZone);
- $('choiceTitle').textContent=focusZone?focusZone[3]:'Elige un adorno';
+ $('choiceTitle').textContent=focusZone?focusZone[3]:'Añadir a la caseta';
  $('where').textContent=focusZone?fmt(zones[z][2])+(zones[z][3]?' × '+fmt(zones[z][3]):'')+' cm':'';
  let grid=document.createElement('div');grid.className='grid';p.replaceChildren(grid);
  for(const t of subset){
@@ -198,20 +274,22 @@ $('collapse').onclick=()=>{setExpanded(false);if(mode==='list')select(-1);else i
 function sizeCard(a){
  const z=zoneOf(a),[name,v,w,h,k]=zones[z],extra=k==='depth'?'d':'h';
  const lines=metrics(a,z),fails=lines.find(([n])=>n===false),pending=lines.some(([n])=>n===null);
- const estimate=!a[extra]&&!['line','step','depth'].includes(k)&&a.t!==11;
+ const estimate=k!=='room'&&!a[extra]&&!['line','step','depth'].includes(k)&&a.t!==11;
  const assumed=estimate?Math.round(size(a)[1]/scales[v]*10)/10:null;
  const predicted=estimate?metrics({...a,h:assumed},z):lines;
  const test=predicted.every(([x])=>x===true);
  let title=fails?(k==='line'?'Se queda corto':'No cabe'):estimate?(test?'Parece que cabe':'Parece demasiado alto'):pending?(k==='depth'?'Falta el fondo':'Falta el alto'):k==='line'?'Cubre el tramo':z===9?'Cabe en la base':z===12?'Dentro del contorno':'Cabe por medidas';
  let message=fails?fails[1]:estimate?'Alto estimado de '+fmt(assumed)+' cm. Confirma la medida.':pending?'Añade la medida del producto.':k==='line'?lines[0][1]:z===12?'Mide también el interior libre.':z===9?'Comprueba el alto entre baldas.':k==='step'?'Deja libre el paso.':'Sin contar giro, soportes ni otras piezas.';
+ if(k==='room'){title=fails?'Demasiado alto':'Confirma el espacio';message='Comprueba ancho, fondo y paso libre en la caseta.'}
+ if(a.t>=12&&a.t<=20&&!fails&&!a.h&&k!=='room'&&k!=='depth'){title='Tamaño orientativo';message='Introduce las medidas reales del producto.'}
  const result=$('verdict'),available=w,used=k==='step'?a.h:a.w;
  result.className=fails?'bad':pending?'ask':'ok';
  result.innerHTML='<span class="signal">'+(fails?'×':pending?'?':'✓')+'</span><span class="reading"><strong>'+title+'</strong><span>'+name+' · '+fmt(w)+(h?' × '+fmt(h):'')+' cm</span><small>'+message+'</small></span>';
- if(!fails&&!pending&&k!=='step'&&k!=='line'&&z!==12){
+ if(!fails&&!pending&&k!=='room'&&k!=='step'&&k!=='line'&&z!==12){
  const free=fmt(Math.round((w-used)*100)/100);
  result.querySelector('small').textContent=(w===used?'Ancho justo.':'Sobran '+free+' cm de ancho.')+(z===9?' Revisa el alto.':a.r?' Sin contar el giro.':'');
  }
- if(used&&k!=='step'){
+ if(used&&k!=='room'&&k!=='step'){
  const meter=document.createElement('div');meter.className='meter';
  meter.innerHTML='<i style="width:'+Math.min(100,used/available*100)+'%"></i>';result.querySelector('.reading').append(meter)
  }
@@ -261,7 +339,8 @@ $('quickDone').onclick=()=>select(-1);
 $('quickFit').onclick=()=>{if(active())compare(zoneOf(active()))};
 $('verdict').onclick=()=>{if(!trial&&active())compare(zoneOf(active()))};
 $('more').onclick=()=>{
- modal('Mi caseta','<button id="allSizes" class="wide line">Todas las medidas</button><button id="myBudget" class="wide line">Presupuesto</button><button id="myFiles" class="wide line">Mis diseños</button><button id="sendIt" class="wide primary">Compartir o descargar</button>');
+ modal('Mi caseta','<button class="wide line" id="showBoards">Carta y carteles</button><button id="allSizes" class="wide line">Todas las medidas</button><button id="myBudget" class="wide line">Presupuesto</button><button id="myFiles" class="wide line">Mis diseños</button><button id="sendIt" class="wide primary">Compartir o descargar</button>');
+ $('showBoards').onclick=()=>{closeModal();tab='posters';showSection('menu')};
  for(const [b,id] of [['allSizes','guide'],['myBudget','budget'],['myFiles','designs'],['sendIt','share']])$(b).onclick=()=>{closeModal();$(id).click()}
 };
 function decoratePanel(a){
@@ -301,11 +380,14 @@ function decoratePanel(a){
  if(a.t===11&&!a.photo){
  let imageButton=document.createElement('button');imageButton.id='snap';imageButton.textContent='Poner una foto del producto';imageButton.onclick=()=>$('pick').click();quick.append(imageButton);
  let pick=document.createElement('div');pick.className='chooser';
- pick.innerHTML='<small>¿A qué se parece?</small><div>'+types.slice(0,11).map(([name],i)=>'<button data-look="'+i+'" aria-label="'+name+'"><img alt="" src="'+previews[i]+'">'+name+'</button>').join('')+'</div>';
+ pick.innerHTML='<small>¿A qué se parece?</small><div>'+types.map(([name],i)=>'<button data-look="'+i+'" aria-label="'+name+'"><img alt="" src="'+previews[i]+'">'+name+'</button>').join('')+'</div>';
  quick.after(pick);
  pick.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('style').value=b.dataset.look;$('style').dispatchEvent(new Event('change'))})
  }
  $('finished').onclick=()=>select(-1);
+ if(a.t===10||(a.t>=21&&a.t<=25)){
+ let b=document.createElement('button');b.id='seePoster';b.className='wide line';b.textContent='Ver e imprimir cartel';b.onclick=()=>openSheet(a.t===10?6:a.t-20);quick.append(b)
+ }
  if(a.t===7||a.t===10)quick.append($('caption').parentElement);
  box.ontoggle=()=>{if(!box.isConnected)return;setExpanded(box.open);p.scrollTop=0};
  $('name').addEventListener('input',()=>quick.querySelector('b').textContent=a.n||'Producto')
@@ -321,6 +403,29 @@ function tabs(){quickInfo();refreshViews();
  $('dimensions').querySelectorAll('button').forEach(b=>b.onclick=()=>compare(+b.dataset.zone))
  }
 }
+// Referencias en planta. Las piezas originales se conservan en su vista.
+function planItems(){
+ return items().flatMap((a,j)=>{
+ const v=viewOf(a);
+ if(a.t<12||a.t>20||v===3||j===idx)return [];
+ let x=clamp(768+(a.x-768)*scales[3]/scales[v],486,1050),y=615;
+ if(v===2){x=a.t>=18?685+(a.t-18)*116:clamp(x,481,1040);y=a.t>=18?311:427}
+ if(v===1){x=1042;y=clamp(318+(a.x-443)*.38,335,542)}
+ return [{a,j,x,y}];
+ })
+}
+function drawPlan(g){
+ const refs=planItems();
+ if(!refs.length)return;
+ g.save();g.fillStyle='#fffaee';g.fillRect(426,242,680,113);
+ g.fillStyle='#dec5a1';g.fillRect(430,552,678,141);g.fillRect(622,250,366,125);
+ for(const {a,x,y} of refs){
+ const [w,h]=size(a),factor=Math.min(123/w,104/h);
+ g.save();g.translate(x,y);paint(g,a,w*factor,h*factor);g.restore()
+ }
+ g.restore()
+}
+
 function frame(g,v){
  if(v===0){g.drawImage(bg,0,0,W,H);return}
  const pine='#24493b',wood='#845132',edge='#643b25';
@@ -373,7 +478,7 @@ function metrics(a,z){
  const delta=(limit,value)=>Math.round((limit-value)*100)/100;
  function check(label,lim,val){if(!val)return [null,label+' pendiente'];let x=delta(lim,val);return [x>=0,label+' · '+(x===0?'justo, sin margen':x>0?'sobran '+fmt(x)+' cm':'excede en '+fmt(-x)+' cm')]}
  if(kind==='line'){let n=delta(w,wide);return [[n>=0,n===0?'Longitud justa, sin holgura':n<0?'Faltan '+fmt(-n)+' cm para cubrir el tramo':'Sobran '+fmt(n)+' cm de longitud']]}
- if(kind==='step')return [check('Alto',wide,h)];
+ if(kind==='room')return [check('Alto',210,h),[null,'Comprueba el espacio útil en el suelo']];if(kind==='step')return [check('Alto',wide,h)];
  let result=[check('Ancho',wide,w)];
  if(kind==='roof'&&w<=wide){other=65*(1-w/290);result.push(check('Alto con la pieza centrada ('+fmt(other)+' cm)',other,h))}
  else result.push(kind==='depth'?check('Fondo',other,d):check('Alto',other,h));
@@ -427,32 +532,34 @@ function guide(){
  $('guideFile').onclick=allViews;$('form').querySelectorAll('[data-spec]').forEach(b=>b.onclick=()=>compare(+b.dataset.spec))
 }
 
-const photos=new Map(),previews=[],key='ryg.caseta.v1';
+const photos=new Map(),previews=[],key='ryg.caseta.lu.v1';
 function piece(t,x=768,y=493,w=types[t][1],r=0){return {t,x,y,w,r,n:types[t][0],p:types[t][4]??null,u:types[t][5]||'',txt:t===10?'Raíz y Grano':'',photo:''}}
 function initial(){return [piece(0,766,316),piece(9,770,338),piece(1,768,192,50),piece(2,439,400,28,-10),piece(2,1092,400,28,10),piece(4,336,318,33),piece(4,1199,318,33),piece(3,405,558,36),piece(6,512,589,33),piece(5,1110,574,23),piece(10,768,790,119)].map(a=>{if(a.t===1)a.z=5;if(a.t===10)a.z=2;return a})}
-let project={items:initial(),limit:null},idx=-1,mode='catalog',past=[],future=[],measures=false,drag,timer;
+let project={items:sketch(),limit:null,...planFields({})},idx=-1,mode='catalog',past=[],future=[],measures=false,drag,timer;
 const clone=x=>JSON.parse(JSON.stringify(x)),items=()=>project.items,active=()=>items()[idx];
 function toast(s){clearTimeout(timer);$('notice').hidden=false;$('notice').textContent=s;timer=setTimeout(()=>$('notice').hidden=true,3600)}
 function url(u){try{let v=new URL(u);if(v.protocol==='https:'&&!v.username&&!v.password&&v.href.length<=1600)return v.href}catch{}return ''}
 function clean(raw){
  if(!Array.isArray(raw?.items)||raw.items.length>80)throw Error();
- return {limit:raw.limit==null?null:clamp(raw.limit,0,1e6),items:raw.items.map(a=>{
+ return {...planFields(raw),limit:raw.limit==null?null:clamp(raw.limit,0,1e6),items:raw.items.map(a=>{
  let t=Number.isInteger(a.t)&&types[a.t]?a.t:11,v=Number.isInteger(a.v)&&views[a.v]?a.v:0,z=Number.isInteger(a.z)&&zones[a.z]?.[1]===v?a.z:undefined;
  return {t,v,z,h:a.h?clamp(a.h,.1,5000):null,d:a.d?clamp(a.d,.1,5000):null,x:clamp(a.x,0,W),y:clamp(a.y,0,H),r:clamp(a.r,-180,180),w:clamp(a.w,.1,5000),n:String(a.n||types[t][0]).slice(0,70),p:a.p==null?null:clamp(a.p,0,1e5),u:url(a.u),txt:String(a.txt||'').slice(0,32),photo:typeof a.photo==='string'&&a.photo.length<800000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a.photo)?a.photo:''}
  })}}
 function save(){try{localStorage.setItem(key,JSON.stringify(project));$('save').textContent=phoneMode.matches?'Guardado en este móvil':'Guardado en este dispositivo'}catch{$('save').textContent='Sin guardar · descarga el diseño'}}
 function record(prev=clone(project)){past.push(prev);if(past.length>30)past.shift();future=[]}
-function refresh(){save();draw();cost();panel()}
+function refresh(){save();if(previews.length)previews[25]=preview(25);draw();cost();panel()}
 function select(i){focusZone=null;measures=false;trial=null;if(i>=0&&items()[i]&&viewOf(items()[i])!==view)resetZoom();setExpanded(false);idx=i;if(active())view=viewOf(active());mode=i<0?'catalog':'edit';draw();panel()}
-function moveHistory(a,b){if(!a.length)return;focusZone=null;measures=false;resetZoom();trial=null;setExpanded(false);b.push(project);project=a.pop();idx=-1;mode='catalog';refresh()}
+function moveHistory(a,b){if(!a.length)return;focusZone=null;measures=false;resetZoom();trial=null;setExpanded(false);b.push(project);project=a.pop();idx=-1;if(!['list','menu'].includes(mode))mode='catalog';refresh()}
 function photo(a){if(!a.photo)return;if(!photos.has(a.photo)){const i=img(a.photo);i.onload=()=>{draw();if(mode==='list')panel()};photos.set(a.photo,i)}return photos.get(a.photo)}
 function size(a){let v=viewOf(a),u=scales[v],w=a.w*u,i=photo(a),c=types[a.t][2];
  if(v===3)return [w,a.d?a.d*u:54];
- return [w,a.h?a.h*u:w*(i?.naturalWidth?clamp(i.naturalHeight/i.naturalWidth,.1,3):a.t===0?.116:c?c[3]/c[2]:a.t===9?.075:a.t===10?.32:.74)]}
+ return [w,a.h?a.h*u:w*(i?.naturalWidth?clamp(i.naturalHeight/i.naturalWidth,.1,3):(a.t===0||a.t===26)?.116:c?c[3]/c[2]:a.t===9?.075:a.t===10?.32:.74)]}
 function paint(g,a,w,h){
  let t=a.t,i=photo(a),src=types[t][2];g.save();g.translate(-w/2,-h/2);
  if(i?.naturalWidth)g.drawImage(i,0,0,w,h);
- else if(t===0){for(let j=0;j<3;j++)g.drawImage(sheet,...src,j*w*.31,0,w*.38,h)}
+ else if(t>=12&&t<=20)g.drawImage(kit,...src,0,0,w,h);
+ else if(t>=21&&t<=25)boardArt(g,t,w,h);
+ else if(t===0||t===26){for(let j=0;j<3;j++)g.drawImage(sheet,...src,j*w*.31,0,w*.38,h)}
  else if(src)g.drawImage(sheet,...src,0,0,w,h);
  else if(t===9){g.lineWidth=2;g.strokeStyle='#403a23';g.beginPath();for(let j=0;j<=40;j++){let x=j*w/40,y=h*(.12+.55*Math.abs(Math.sin(j*Math.PI/20)));g.lineTo(x,y)}g.stroke();for(let j=0;j<40;j++){let x=(j+.5)*w/40,y=h*(.12+.55*Math.abs(Math.sin((j+.5)*Math.PI/20)))+4;g.fillStyle='#ffdc78';g.shadowBlur=14;g.shadowColor='#ffad30';g.beginPath();g.arc(x,y,Math.max(1,w/165),0,Math.PI*2);g.fill();g.fillStyle='#fffee3';g.fillRect(x-2,y-2,4,4)}}
  else{g.fillStyle=t===10?'#173d30':'#b98d56';g.fillRect(0,0,w,h);g.lineWidth=w*.004;g.strokeStyle='#d5bc8a';g.strokeRect(w*.016,w*.016,w*.968,h-w*.032);if(t===10&&emblem.naturalWidth)g.drawImage(emblem,w*.07,h*.18,h*.43,h*.64)}
@@ -474,7 +581,7 @@ function showSpace(g,a){
 }
 
 function draw(show=true){
- if(!bg.naturalWidth||!sheet.naturalWidth)return;frame(ctx,view);if(show&&!drag)tabs();
+ if(!bg.naturalWidth||!sheet.naturalWidth)return;frame(ctx,view);if(view===3)drawPlan(ctx);if(show&&!drag)tabs();
  if(show&&active())showSpace(ctx,trial||active());else if(show&&focusZone)showSpace(ctx,newItem(2));
  const order=items().map((_,i)=>i);
  if(show&&active()){order.splice(idx,1);order.push(idx)}
@@ -555,6 +662,10 @@ board.onpointerdown=e=>{
  pinch={...p,level:zoomLevel,u:(p.x-shiftX)/zoomLevel,v:(p.y-shiftY)/zoomLevel};return
  }
  const [x,y]=pos(e),k=measures||trial||showcase?-1:hit(x,y,e.pointerType!=='mouse');
+ if(k<0&&!showcase&&!trial&&!measures&&view===3){
+ const ref=planItems().find(item=>Math.abs(item.x-x)<61&&Math.abs(item.y-y)<58);
+ if(ref){touches.delete(e.pointerId);select(ref.j);return}
+ }
  if(k<0){pan={...point(e),left:shiftX,top:shiftY,moved:false};return}
  const a=items()[k],oldIndex=idx;idx=k;
  drag={id:e.pointerId,item:a,oldIndex,oldX:a.x,oldY:a.y,x:x-a.x,y:y-a.y,start:point(e),moved:false};
@@ -623,12 +734,14 @@ function cost(){let n=items().filter(a=>a.p==null).length,v=items().reduce((s,a)
 const link=(v,n)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(v)+'">'+esc(n)+icon('out')+'</a>';
 function panel(){
  let p=$('panel');p.scrollTop=0;p.scrollLeft=0;p.dataset.mode=mode;
+ if(mode==='menu'){menuUI(p);return}
+ if(mode==='list'&&listTab==='todo'){checklist(p);return}
  if(mode==='catalog'){catalogUI(p);return}
- if(mode==='list'){p.innerHTML='<h3>Lista de compra</h3><p class="sub">Una unidad por pieza. Revisa los lotes, el envío y la entrega antes del 19 de diciembre.</p>'+items().map((a,i)=>'<div class="item"><button data-i="'+i+'"><img class="prev" alt="" src="'+(a.photo||previews[a.t])+'"><span>'+esc(a.n)+'<small>'+views[viewOf(a)]+' · '+fmt(a.w)+(a.h?' × '+fmt(a.h):'')+' cm'+(a.d?' · fondo '+fmt(a.d)+' cm':'')+' · '+(a.u?esc(new URL(a.u).hostname):'Sin tienda')+'</small></span></button><b>'+(a.p==null?'Pendiente':money(a.p))+'</b>'+(a.u?link(a.u,'Ver'):'')+'</div>').join('')+'<button class="wide line" id="csv">'+icon('down')+'Descargar lista CSV</button>';p.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>select(+b.dataset.i));$('csv').onclick=csv;return}
+ if(mode==='list'){p.innerHTML='<h3>Piezas y costes</h3><p class="sub">Tamaños orientativos. Introduce las medidas y el coste real de cada pieza, o 0 € si ya la tienes. Revisa los lotes, el envío y la entrega antes del 19 de diciembre.</p>'+items().map((a,i)=>'<div class="item"><button data-i="'+i+'"><img class="prev" alt="" src="'+(a.photo||previews[a.t])+'"><span>'+esc(a.n)+'<small>'+views[viewOf(a)]+' · '+fmt(a.w)+(a.h?' × '+fmt(a.h):'')+' cm'+(a.d?' · fondo '+fmt(a.d)+' cm':'')+' · '+(a.u?esc(new URL(a.u).hostname):'Sin tienda')+'</small></span></button><b>'+(a.p==null?'Pendiente':money(a.p))+'</b>'+(a.u?link(a.u,'Ver'):'')+'</div>').join('')+'<button class="wide line" id="csv">'+icon('down')+'Descargar lista CSV</button>';p.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>select(+b.dataset.i));$('csv').onclick=csv;shoppingTop(p);return}
  let a=active(),t=types[a.t];p.innerHTML='<div class="row"><button id="back" class="flat">'+icon('back')+'Adornos</button><button class="flat" id="dup">'+icon('copy')+'Duplicar</button></div><div class="item"><img class="prev" src="'+(a.photo||previews[a.t])+'" alt=""><div class="editname"><b>'+t[0]+'</b><span><small>'+(a.u===t[5]?t[6]+' · precio orientativo':'Ajusta el tamaño y el producto')+'</small></span></div></div><label>Nombre<input id="name" maxlength="70" value="'+esc(a.n)+'"></label>'+(a.t===7||a.t===10?'<label>Texto visible<input id="caption" maxlength="32" value="'+esc(a.txt)+'"></label>':'')+'<div class="half"><label>Ancho (cm)<input id="cm" inputmode="decimal" type="number" min="0.1" max="5000" step=".01" value="'+a.w+'"></label><label>Precio unitario (€)<input inputmode="decimal" type="number" id="price" step="0.01" min="0" placeholder="Pendiente" value="'+(a.p??'')+'"></label></div><button id="fitButton" class="wide line">Comparar medidas</button><div id="fit"></div><label>Giro <output id="deg">'+a.r+'°</output><input id="angle" type="range" min="-180" max="180" value="'+a.r+'"></label><div class="row wrap"><button class="line" id="photo">Usar mi foto</button><button id="front" class="flat">Traer al frente</button></div><input hidden type="file" id="pick" accept="image/*"><label>Enlace del producto<input type="url" id="url" placeholder="https://…" maxlength="1600" value="'+esc(a.u)+'"></label><div id="shops"></div><small>El precio se introduce a mano. Comprueba las medidas y el uso en exterior.</small><div class="row separator"><button class="flat danger" id="remove">'+icon('bin')+'Quitar</button><button id="done" class="primary">Listo</button></div>';
  function shops(){let q=encodeURIComponent(a.n===t[0]?t[3]:a.n);$('shops').innerHTML=(a.u?link(a.u,'Abrir '+new URL(a.u).hostname):$('url').value?'<small>Usa un enlace completo con https://</small>':'')+'<div class="links">'+link('https://www.amazon.es/s?k='+q,'Amazon')+link('https://www.ikea.com/es/es/search/?q='+q,'IKEA')+link('https://www.leroymerlin.es/search?q='+q,'Leroy Merlin')+'</div>'}
  if(a.t===11&&!a.photo){
- let pick=document.createElement('label');pick.innerHTML='Usar como referencia visual<select id="style"><option value="">Foto propia o etiqueta</option>'+types.slice(0,11).map(([v],i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select>';
+ let pick=document.createElement('label');pick.innerHTML='Usar como referencia visual<select id="style"><option value="">Foto propia o etiqueta</option>'+types.map(([v],i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select>';
  $('name').parentElement.after(pick);$('style').onchange=e=>{if(!e.target.value)return;record();a.t=+e.target.value;if(a.n==='Foto propia'||a.n==='Producto'||a.n==='Mi producto')a.n=types[a.t][0];refresh()}}
  const fit=()=>{$('fit').innerHTML=comparison(a,zoneOf(a))};fit();$('fitButton').onclick=()=>compare(zoneOf(a));
  shops();$('back').onclick=$('done').onclick=()=>select(-1);$('dup').onclick=()=>add({...a,x:clamp(a.x+70,0,W),y:clamp(a.y+32,0,H)});
@@ -652,8 +765,10 @@ function file(name,blob){let a=document.createElement('a');a.href=URL.createObje
 function csv(){let rows=[['Adorno','Vista','Zona de referencia','Ancho o largo (cm)','Alto (cm)','Fondo (cm)','Precio (€)','Enlace'],...items().map(a=>[a.n,views[viewOf(a)],zones[zoneOf(a)][0],...[a.w,a.h,a.d].map(n=>n?String(n).replace('.',','):''),a.p==null?'Pendiente':a.p.toFixed(2).replace('.',','),a.u]),['Total conocido','','','','','',items().reduce((s,a)=>s+(a.p||0),0).toFixed(2).replace('.',','),'']];let t=rows.map(row=>row.map(v=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":'')+String(v).replaceAll('"','""')+'"').join(';')).join('\r\n');file('Compra-Pozuelo.csv',new Blob(['\ufeff'+t],{type:'text/csv;charset=utf-8'}))}
 const stamp=()=>new Date().toISOString().slice(0,16).replace(/:/g,'-');
 function backup(){file('Caseta-'+stamp()+'.json',new Blob([JSON.stringify(project)],{type:'application/json'}))}
-function incoming(p){modal('Abrir diseño','<p>Se abrirá una copia con '+p.items.length+' piezas en este navegador. Puedes descargar tu diseño actual antes de sustituirlo o recuperarlo con Deshacer.</p><button class="line wide" id="old">Descargar el actual</button><button class="primary wide" id="load">Abrir la copia</button>');$('old').onclick=backup;$('load').onclick=()=>{record();project=p;trial=null;focusZone=null;measures=false;resetZoom();setExpanded(false);view=p.items.length?viewOf(p.items[0]):0;idx=-1;mode='catalog';closeModal();refresh()}}
-$('designs').onclick=()=>{modal('Mis diseños','<p>El diseño actual se guarda en este navegador. Descarga una copia para conservar una versión o abrirla en otro dispositivo.</p><button class="primary wide" id="backup">Guardar una copia</button><button class="line wide" id="import">Abrir archivo de diseño</button><input id="read" type="file" accept=".json,application/json" hidden><div class="separator"><button class="wide line" id="start">Recuperar estilo natural</button><button class="wide danger" id="clear">Vaciar la caseta</button></div>');$('backup').onclick=backup;$('import').onclick=()=>$('read').click();$('read').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>16000000)throw Error();incoming(clean(JSON.parse(await f.text())))}catch{modal('Archivo no válido','<p>Elige una copia .json del editor de menos de 16 MB.</p>')}};for(let id of ['start','clear'])$(id).onclick=()=>incoming({items:id==='start'?initial():[],limit:project.limit})};
+function incoming(p){modal('Abrir diseño','<p>Se abrirá una copia con '+p.items.length+' piezas en este navegador. Puedes descargar tu diseño actual antes de sustituirlo o recuperarlo con Deshacer.</p><button class="line wide" id="old">Descargar el actual</button><button class="primary wide" id="load">Abrir la copia</button>');$('old').onclick=backup;$('load').onclick=()=>{record();project={...planFields(project),...p};trial=null;focusZone=null;measures=false;resetZoom();setExpanded(false);view=p.items.length?viewOf(p.items[0]):0;idx=-1;mode='catalog';closeModal();refresh()}}
+$('designs').onclick=()=>{modal('Mis diseños','<p>El diseño actual se guarda en este navegador. Descarga una copia para conservar una versión o abrirla en otro dispositivo.</p><button class="primary wide" id="backup">Guardar una copia</button><button class="line wide" id="import">Abrir archivo de diseño</button><input id="read" type="file" accept=".json,application/json" hidden><div class="separator"><button class="wide primary" id="sketch">Recuperar el montaje del cuaderno</button><button class="wide line" id="start">Recuperar estilo natural</button><button class="wide danger" id="clear">Vaciar la caseta</button></div>');$('backup').onclick=backup;$('import').onclick=()=>$('read').click();$('read').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>16000000)throw Error();incoming(clean(JSON.parse(await f.text())))}catch{modal('Archivo no válido','<p>Elige una copia .json del editor de menos de 16 MB.</p>')}};let before;try{before=localStorage.getItem('ryg.caseta.v1')}catch{}
+ if(before){let old=document.createElement('button');old.id='previous';old.className='wide line';old.textContent='Abrir mi diseño anterior';old.onclick=()=>{try{incoming(clean(JSON.parse(before)))}catch{toast('No se pudo leer el diseño anterior.')}};$('start').before(old)}
+ $('sketch').onclick=()=>incoming({items:sketch(),limit:project.limit});for(let id of ['start','clear'])$(id).onclick=()=>incoming({items:id==='start'?initial():[],limit:project.limit})};
 async function makeLink(){
  if(items().some(a=>a.photo)||!window.CompressionStream)return '';
  let stream=new Blob([JSON.stringify(project)]).stream().pipeThrough(new CompressionStream('deflate'));
@@ -666,11 +781,151 @@ $('share').onclick=async()=>{let u=await makeLink().catch(()=>'');modal('Compart
  $('allViews').onclick=allViews;$('measured').onclick=$('picture').onclick=e=>{draw(false);let marked=e.currentTarget.id==='measured';if(marked)markings(ctx,view);let name='Pozuelo-'+views[view]+(marked?'-medidas-':'-');board.toBlob(b=>{if(b)file(name+stamp()+'.jpg',b);else $('result').textContent='La imagen no pudo guardarse.'},'image/jpeg',.94);draw()}
 };
 async function shared(){if(!location.hash.startsWith('#v1='))return;let text=location.hash.slice(4);history.replaceState(null,'',location.pathname);try{if(text.length>5500)throw Error();let bytes=Uint8Array.from(atob(text.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0)),reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(),chunks=[],size=0;while(true){let {done,value}=await reader.read();if(done)break;size+=value.length;if(size>225000)throw Error();chunks.push(value)}incoming(clean(JSON.parse(await new Blob(chunks).text())))}catch{modal('Enlace incompleto','<p>Prueba a copiar el enlace entero o pide la copia en archivo de diseño.</p>')}}
-window.onhashchange=shared;
+window.onhashchange=()=>{if(location.hash==='#carta')$('menu').click();else if(location.hash==='#carteles'){tab='posters';showSection('menu')}else if(location.hash==='#preparar')$('list').click();else shared()};
+let tab='menu',listTab='todo';
+function showSection(next){
+ focusZone=null;trial=null;showcase=false;measures=false;idx=-1;mode=next;setExpanded(false);resetZoom();
+ document.body.classList.remove('showcase');
+ draw();panel()
+}
+$('menu').onclick=()=>{tab='menu';showSection('menu')};
+$('list').onclick=$('total').onclick=()=>{listTab='todo';showSection('list')};
+function subNav(root,choices,key,callback){
+ const strip=document.createElement('div');strip.className='subNav';
+ for(const [id,n] of choices){
+ const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',id===key);
+ b.onclick=()=>{callback(id);panel()};strip.append(b)
+ }
+ root.prepend(strip)
+}
+function shoppingTop(p){
+ document.body.dataset.list=listTab;
+ subNav(p,[['todo','Preparativos'],['items','Piezas y costes']],listTab,k=>listTab=k)
+}
+function checklist(p){
+ p.innerHTML='<div class="packHead"><h2>Preparar la caseta</h2><b id="readyCount" aria-live="polite"></b></div><progress id="doneBar" max="'+taskCount+'"></progress><p class="sub">Marca lo que ya está listo. Se guarda en este dispositivo.</p><div id="packing"></div><button class="wide line" id="packingCSV">Descargar preparación</button>';
+ let j=0;
+ const drawCount=()=>{$('readyCount').textContent=project.ready.length+' de '+taskCount;$('doneBar').value=project.ready.length};
+ for(const [section,names] of tasks){
+ const group=document.createElement('section');group.innerHTML='<h3>'+section+'</h3>';
+ for(const name of names){
+ const id=j++,label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=project.ready.includes(id);check.dataset.task=id;
+ label.append(check,document.createTextNode(name));group.append(label);
+ check.onchange=()=>{record();project.ready=project.ready.filter(v=>v!==id);if(check.checked)project.ready.push(id);save();drawCount();draw()}
+ }
+ $('packing').append(group)
+ }
+ $('packingCSV').onclick=()=>{
+ let n=0;const rows=tasks.flatMap(([section,names])=>names.map(name=>[section,name,project.ready.includes(n++)?'Listo':'Pendiente'].join(';')));
+ file('Preparar-Pozuelo.csv',new Blob(['\ufeffGrupo;Elemento;Estado\r\n'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}))
+ };
+ drawCount();shoppingTop(p)
+}
+function dishes(list,extra=false){
+ return '<div class="dishes">'+(extra?'<div class="menuRow priceHead"><span></span><span>Base</span><span>Con sirope</span></div>':'')+list.map(i=>{
+ let [label,,can]=priceRows[i];
+ return '<div class="menuRow"><span>'+label+'</span><b>'+rate(i)+'</b>'+(extra?'<b>'+(can?rate(i,true):'—')+'</b>':'')+'</div>'
+ }).join('')+'</div>'
+}
+function menuUI(p){
+ const menu='<article id="paperMenu"><div class="menuHead"><img alt="" src="/brand/emblema-crema.png"><div><h2>Raíz y Grano</h2><strong>Specialty coffee</strong><p>Hecho con amor · Natural</p></div></div>'+
+ '<div class="foodGrid"><section><h3>Café de especialidad</h3>'+dishes([0,5,1,2,3,4],true)+
+ '<h3>Matcha y chai</h3>'+dishes([6,7,8,9,10,11],true)+'<p>Matcha natural, vainilla o chocolate.<br>Chai natural, vainilla o caramelo.</p></section>'+
+ '<section><h3>Siropes <small>+ '+rate(14)+'</small></h3><p>'+syrups.join(' · ')+'</p><h3>Leches y bebidas vegetales</h3><p>'+milks.join(' · ')+'</p><h3>Para acompañar</h3>'+dishes([12,13])+'</section></div></article>';
+ p.innerHTML='<div class="menuActions"><button class="line" id="prices">Editar precios</button><button class="primary" id="printNow">Imprimir carta</button></div>'+menu;
+ if(tab==='posters')postersUI(p);
+ else{$('prices').onclick=priceEditor;$('printNow').onclick=()=>printSheets([0])}
+ subNav(p,[['menu','Carta'],['posters','Carteles']],tab,k=>tab=k)
+}
+function priceEditor(){
+ modal('Precios de la carta','<p>Importes en euros. El suplemento se suma a las bebidas con sirope. Los cambios se guardan en este diseño.</p><div id="priceEdit">'+priceRows.map(([name],i)=>'<label>'+name+'<input id="p'+i+'" type="number" step=".01" min="0" max="1000" inputmode="decimal" required value="'+(basePrice(i)/100).toFixed(2)+'"></label>').join('')+'</div><button id="savePrices" class="wide primary">Guardar precios</button>');
+ $('savePrices').onclick=()=>{const fields=priceRows.map((_,i)=>$('p'+i));if(!fields.every(f=>f.reportValidity()))return;record();project.prices=fields.map(f=>Math.round(Number(f.value)*100));closeModal();previews[25]=preview(25);refresh()}
+}
+const prints=['Carta completa','Dónde estamos','Bebidas','Quiénes somos','Hay café','Folleto de comida','Rótulo superior'];
+function poster(i){
+ const c=document.createElement('canvas'),g=c.getContext('2d');c.width=1600;c.height=2263;
+ const sx=c.width/800;g.scale(sx,sx);g.textAlign='left';
+ const paper='#fff8e8',tan='#ecd6b6',mist='#d9dfc2';
+ const block=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ function type(s,x,y,sz,col=ink,align='left',max=690,head=false){
+ g.fillStyle=col;g.textAlign=align;
+ g.font='700 '+sz+'px '+(head?'"Marker Felt",Playfair,Georgia':'Archivo,Arial');g.fillText(s,x,y,max)
+ }
+ function torn(y,h,col){
+ g.fillStyle=col;g.beginPath();g.moveTo(-2,y);
+ for(let x=0;x<=820;x+=12)g.lineTo(x,y+5*Math.sin(x*7)+3*Math.cos(23*x));
+ g.lineTo(810,y+h);for(let x=810;x>=-8;x-=12)g.lineTo(x,y+h+4*Math.sin(x*2)+2*Math.cos(x*7));g.closePath();g.fill()
+ }
+ function sprig(x,y,angle){
+ g.save();g.translate(x,y);g.rotate(angle);g.scale(.7,.7);g.strokeStyle='#76885b';g.lineWidth=5;g.beginPath();g.moveTo(0,0);g.lineTo(200,0);g.stroke();
+ for(let j=0;j<7;j++)for(let sign of [1,-1]){g.fillStyle=j%2?'#748d5c':'#96a96c';g.beginPath();g.ellipse(32+j*23,sign*20,34,11,sign*.91,0,Math.PI*2);g.fill()}
+ for(let j=0;j<3;j++){g.fillStyle='#be4c2b';g.beginPath();g.arc(84+j*12,j%2?-13:3,11,0,Math.PI*2);g.fill()}g.restore()
+ }
+ function product(t,x,y,w){const bounds=types[t][2],h=w*bounds[3]/bounds[2];g.drawImage(kit,...bounds,x,y,w,h)}
+ function badge(y){g.drawImage(emblem,58,y+14,78,109);type('Raíz y Grano',165,y+66,52,cream,'left',530,true);type('SPECIALTY COFFEE',166,y+108,24,cream);sprig(674,y+12,.92)}
+ function amount(idx,y){type(priceRows[idx][0],57,y,28,ink,'left',382);type(rate(idx),idx<12?532:742,y,28,ink,'right',165);if(priceRows[idx][2])type(rate(idx,true),742,y,28,ink,'right',165);else if(idx<12)type('—',742,y,25,'#776951','right')}
+ block(0,0,800,1132,paper);
+ if(i===0||i===2){
+ block(0,0,800,145,ink);badge(0);torn(140,67,tan);
+ type('Café de especialidad',53,186,37,ink,'left',400,true);type('Base',532,184,22,ink,'right');type('Con sirope',742,184,22,ink,'right');
+ [0,5,1,2,3,4].forEach((k,j)=>amount(k,251+j*38));
+ torn(469,61,mist);type('Matcha y chai',53,511,36,ink,'left',420,true);type('Base',532,509,22,ink,'right');type('Con sirope',742,509,22,ink,'right');
+ [6,7,8,9,10,11].forEach((k,j)=>amount(k,570+j*38));
+ type('Matcha natural, vainilla o chocolate',57,806,24);type('Chai natural, vainilla o caramelo',57,837,24);
+ torn(854,100,tan);type('Siropes  + '+rate(14),56,894,29,clay);type(syrups.join(' · '),56,934,23,ink,'left',690);
+ if(i===0){type('Leches y bebidas vegetales',55,986,24,ink);type(milks.join(' · '),55,1016,23,ink,'left',690);amount(12,1061);amount(13,1102)}
+ else{type('Leches y bebidas vegetales',55,1025,36,ink,'left',680,true);type(milks.join(' · '),55,1082,30,ink,'left',690)}
+ }else if(i===1||i===3){
+ block(0,0,800,1132,ink);badge(10);torn(198,760,paper);
+ type(i===1?'Dónde estamos':'Quiénes somos',400,324,80,ink,'center',700,true);
+ if(i===1){
+ product(15,240,371,315);type('UFV',400,795,106,clay,'center',640,true);type('Universidad Francisco de Vitoria',400,851,36,ink,'center');type('Todo el año',400,917,47,ink,'center',640,true)
+ }else{
+ product(12,161,374,480);type('Café de especialidad',400,866,54,clay,'center',700,true);type('Hecho con amor · Natural',400,922,37,ink,'center')
+ }
+ sprig(38,1083,-.56);type('RAÍZ Y GRANO',400,1066,37,cream,'center');sprig(760,1083,3.7)
+ }else if(i===4){
+ block(0,0,800,1132,ink);badge(10);type('HAY',400,393,202,cream,'center',660,true);type('CAFÉ',400,658,236,cream,'center',700,true);product(12,208,729,384)
+ }else if(i===5){
+ for(let side=0;side<2;side++){
+ g.save();if(side){g.translate(800,1132);g.rotate(Math.PI)}
+ block(0,0,800,144,ink);badge(1);torn(140,84,tan);type('Para acompañar',400,198,49,ink,'center',670,true);
+ product(13,120,245,197);product(14,467,246,233);
+ [12,13].forEach((k,j)=>{type(priceRows[k][0],215+j*370,457,34,ink,'center',348);type(rate(k),215+j*370,526,51,clay,'center',320,true)});
+ g.restore()
+ }g.setLineDash([6,9]);g.strokeStyle='#74624e';g.beginPath();g.moveTo(0,566);g.lineTo(800,566);g.stroke()
+ }else{
+ block(0,0,800,1132,ink);g.drawImage(emblem,291,233,218,302);type('Raíz y Grano',400,718,110,cream,'center',726,true);type('SPECIALTY COFFEE',400,806,38,cream,'center');sprig(330,910,0)
+ }
+ return c
+}
+function postersUI(p){
+ p.innerHTML='<div class="menuActions"><button id="printAll" class="primary">Imprimir todos</button></div><p class="sub">Toca un cartel para verlo en grande. El folleto se dobla por la línea central.</p><div id="prints"></div>';
+ $('printAll').onclick=()=>printSheets([1,2,3,4,5,6]);
+ for(const [i,title] of prints.entries()){
+ const b=document.createElement('button');b.dataset.print=i;
+ const c=poster(i),small=document.createElement('canvas');small.width=360;small.height=509;small.getContext('2d').drawImage(c,0,0,360,509);c.width=0;c.height=0;
+ b.append(small,document.createTextNode(title));$('prints').append(b);b.onclick=()=>openSheet(i)
+ }
+}
+function openSheet(i){
+ modal(prints[i],'<div id="largeSheet"></div><div class="menuActions"><button id="downloadSheet" class="line">Descargar imagen</button><button id="printOne" class="primary">Imprimir</button></div>');
+ const c=poster(i);$('largeSheet').append(c);$('printOne').onclick=()=>printSheets([i]);$('downloadSheet').onclick=()=>c.toBlob(blob=>{if(blob)file(prints[i]+'.png',blob);else toast('No se pudo descargar la imagen.')})
+}
+function printSheets(ids){
+ if($('dialog').open)closeModal();
+ const out=$('printArea');out.replaceChildren();
+ for(const id of ids){const c=poster(id);out.append(c)}
+ window.print()
+}
+window.addEventListener('afterprint',()=>{for(const canvas of $('printArea').children)canvas.width=0;$('printArea').replaceChildren()});
+
+
 async function init(){
  try{let s=localStorage.getItem(key);if(s){project=clean(JSON.parse(s));if(items().length)view=viewOf(items()[0])}}catch{}
- await Promise.all([bg.decode(),sheet.decode(),emblem.decode(),document.fonts.load('700 36px Playfair').catch(()=>{}),document.fonts.load('600 18px Archivo').catch(()=>{})]);
+ await Promise.all([kit.decode(),mark.decode(),bg.decode(),sheet.decode(),emblem.decode(),document.fonts.load('700 36px Playfair').catch(()=>{}),document.fonts.load('600 18px Archivo').catch(()=>{})]);
  previewViews();for(let i=0;i<types.length;i++)previews.push(preview(i));
- refresh();await shared()
+ refresh();await shared();
+ if(location.hash==='#carta')$('menu').click();if(location.hash==='#preparar')$('list').click();if(location.hash==='#carteles'){tab='posters';showSection('menu')}
 }
 init().catch(()=>{$('save').textContent='Error de carga';$('panel').innerHTML='<p>No se pudo abrir la caseta. Comprueba la conexión.</p><button class="line" id="reload">Volver a intentar</button>';$('reload').onclick=()=>location.reload()})
