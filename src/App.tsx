@@ -3,6 +3,8 @@ import { Navigate, Route, Routes, useParams } from "react-router";
 import { LanguageProvider } from "@/i18n";
 import { ARCHIVED_SHEETS, REDIRECTS } from "@/routes";
 import { Layout } from "@/components/Layout";
+import { MARKET } from "@/content/mercadillo";
+import Mercado from "@/pages/Mercado";
 import Home from "@/pages/Home";
 import Carta from "@/pages/Carta";
 import LaApp from "@/pages/LaApp";
@@ -35,6 +37,7 @@ export function App() {
       <Layout>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path={MARKET.path} element={<Mercado />} />
           <Route path="/carta" element={<Carta />} />
           <Route path="/recomendador" element={<RecomendadorPage />} />
           <Route path="/la-app" element={<LaApp />} />
