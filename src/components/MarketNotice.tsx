@@ -12,10 +12,14 @@ export function useMarketLive() {
       : marketLive(),
   );
   useEffect(() => {
-    const refresh = () => setLive(marketLive());
+    // Una copia ya publicada solo puede caducar. Un reloj atrasado no
+    // convierte una página activa en un cierre anterior a su apertura.
+    const refresh = () => {
+      if (Date.now() >= Date.parse(MARKET.end)) setLive(false);
+    };
     refresh();
     const delay = Date.parse(MARKET.end) - Date.now();
-    const id = delay > 0 && marketLive() ? window.setTimeout(refresh, delay) : undefined;
+    const id = delay > 0 && delay <= 2_147_483_647 ? window.setTimeout(refresh, delay) : undefined;
     window.addEventListener("pageshow", refresh);
     document.addEventListener("visibilitychange", refresh);
     return () => {
