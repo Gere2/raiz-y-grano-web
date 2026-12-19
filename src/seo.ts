@@ -78,6 +78,7 @@ export function marketEvent() {
     sameAs: MARKET.agenda,
     image: [SITE.url + MARKET.photo],
     description: `Raíz y Grano participa con café de especialidad, matcha y chai en la caseta 9, entre ABANCA y Santander. Horario de la caseta de 10:00 a 15:00 y de 17:00 a 20:00. ${MARKET.exceptions}`,
+    organizer: { "@type": "Organization", name: "Brandy Be", url: "https://brandybe.com/" },
     attendee: { "@type": "Organization", name: SITE.name, url: SITE.url },
     location: {
       "@type": "Place",
@@ -117,7 +118,9 @@ export function headTags(meta: PageMeta): string {
     `<meta name="twitter:card" content="summary_large_image" />`,
   ];
   if (market) {
-    tags.push(`<meta name="robots" content="unavailable_after: ${MARKET.end}" />`);
+    // El primer rastreo de Google interpretó la caducidad como una exclusión.
+    // La versión posterior al evento ya genera noindex desde marketMeta.
+    tags.push('<meta name="robots" content="index, follow, max-image-preview:large" />');
     tags.push(`<script type="application/ld+json">${JSON.stringify(marketEvent()).replace(/</g, "\\u003c")}</script>`);
   }
   if (meta.path === "/") {

@@ -24,7 +24,8 @@ describe("caseta temporal de Pozuelo", () => {
         expect(html.includes(MARKET.path)).toBe(live);
       }
       expect(head.includes("noindex")).toBe(!live);
-      expect(head.includes("unavailable_after: " + MARKET.end)).toBe(live);
+      expect(head).not.toContain("unavailable_after");
+      expect(head.includes('name="robots" content="index, follow')).toBe(live);
       expect(head.includes(JSON.stringify(marketEvent()))).toBe(live);
       for (const content of [summary, page, head]) {
         for (const fact of ["ABANCA", "Santander", "25 cerramos", "caseta 9"]) {
@@ -51,6 +52,7 @@ describe("caseta temporal de Pozuelo", () => {
   });
 
   it("mantiene la dirección y el mapa de la UFV separados del mercado", () => {
+    expect(marketEvent().organizer.name).toBe("Brandy Be");
     expect(marketEvent().location.hasMap).not.toEqual(localBusiness().hasMap);
     expect(localBusiness().address.streetAddress).toContain("campus");
     expect(headTags(marketMeta(true))).not.toContain("CafeOrCoffeeShop");

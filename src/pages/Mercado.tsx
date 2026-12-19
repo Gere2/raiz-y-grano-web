@@ -60,7 +60,7 @@ export default function Mercado() {
 
   // En una copia en caché, retirar también el evento y sus metadatos al cierre.
   useEffect(() => {
-    if (live) return;
+    if (live || Date.now() < Date.parse(MARKET.end)) return;
     const meta = marketMeta(false);
     document.title = meta.title[lang];
     document.querySelector('meta[name="description"]')?.setAttribute("content", meta.description[lang]);
@@ -117,7 +117,7 @@ export default function Mercado() {
             <p className="mt-4 text-ink-soft">{c.milk}</p>
             <h2 className="display mt-9 text-3xl text-forest">{c.gift}</h2>
             <p className="mt-3 max-w-2xl text-lg leading-relaxed [text-wrap:balance]">{c.bags}</p>
-            <a className="link mt-6 inline-block" href={MARKET.agenda}>{c.agenda}</a>
+            <p className="mt-6"><a className="link" href={MARKET.agenda}>{c.agenda}</a> · Brandy Be</p>
           </section>
         </article>
       ) : (
