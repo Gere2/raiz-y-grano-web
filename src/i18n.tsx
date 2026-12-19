@@ -1,3 +1,4 @@
+import { MARKET } from "@/content/mercadillo";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 /**
@@ -61,7 +62,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const fromQuery = normalizeLang(new URLSearchParams(window.location.search).get("lang"));
     if (fromQuery) store(fromQuery);
-    const next = fromQuery ?? readStored() ?? detectBrowser();
+    // La URL local del mercadillo se comparte en español. Conservarlo
+    // al hidratar, salvo elección expresa en el enlace o el selector.
+    const localMarket = window.location.pathname.replace(/\/+$/, "") === MARKET.path;
+    const next = fromQuery ?? readStored() ?? (localMarket ? "es" : detectBrowser());
     if (next !== "es") setLangState(next);
   }, []);
 
