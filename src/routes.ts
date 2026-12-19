@@ -1,3 +1,4 @@
+import { marketMeta } from "@/content/mercadillo";
 import type { Copy } from "@/i18n";
 
 /**
@@ -36,6 +37,7 @@ export const PAGES: PageMeta[] = [
       fr: "Café de spécialité, matcha et pâtisserie sur le campus de l’Universidad Francisco de Vitoria. Commandez sur l’app et évitez la file.",
     },
   },
+  marketMeta(),
   {
     path: "/carta",
     title: {

@@ -1,3 +1,4 @@
+import { MARKET } from "@/content/mercadillo";
 import { SITE, formatShift } from "@/content/site";
 import { PAGES, type PageMeta } from "@/routes";
 
@@ -62,7 +63,40 @@ export function localBusiness() {
   };
 }
 
+// El evento es el mercado municipal. Raíz y Grano participa con una caseta.
+// No dar de alta otra cafetería ni sustituir el domicilio del campus.
+export function marketEvent() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: "Mercado Navideño de Pozuelo de Alarcón 2026",
+    startDate: MARKET.start,
+    endDate: MARKET.end,
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    eventStatus: "https://schema.org/EventScheduled",
+    url: canonicalUrl(MARKET.path),
+    sameAs: MARKET.agenda,
+    image: [SITE.url + MARKET.photo],
+    description: `Raíz y Grano participa con café de especialidad, matcha y chai en la caseta 9, entre ABANCA y Santander. Horario de la caseta de 10:00 a 15:00 y de 17:00 a 20:00. ${MARKET.exceptions}`,
+    attendee: { "@type": "Organization", name: SITE.name, url: SITE.url },
+    location: {
+      "@type": "Place",
+      name: "Bulevar de la Avenida de Europa",
+      hasMap: MARKET.map,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Avenida de Europa",
+        addressLocality: SITE.address.locality,
+        addressRegion: SITE.address.region,
+        postalCode: "28224",
+        addressCountry: SITE.address.country,
+      },
+    },
+  };
+}
+
 export function headTags(meta: PageMeta): string {
+  const market = meta.path === MARKET.path && !meta.noindex;
   const url = canonicalUrl(meta.path);
   const title = esc(meta.title.es);
   const description = esc(meta.description.es);
@@ -76,12 +110,16 @@ export function headTags(meta: PageMeta): string {
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:image" content="${OG_IMAGE}" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="Raíz y Grano, café de especialidad en el campus de la UFV" />`,
+    `<meta property="og:image" content="${market ? SITE.url + MARKET.photo : OG_IMAGE}" />`,
+    `<meta property="og:image:width" content="${market ? 900 : 1200}" />`,
+    `<meta property="og:image:height" content="${market ? 1200 : 630}" />`,
+    `<meta property="og:image:alt" content="${market ? MARKET.alt : "Raíz y Grano, café de especialidad en el campus de la UFV"}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
   ];
+  if (market) {
+    tags.push(`<meta name="robots" content="unavailable_after: ${MARKET.end}" />`);
+    tags.push(`<script type="application/ld+json">${JSON.stringify(marketEvent()).replace(/</g, "\\u003c")}</script>`);
+  }
   if (meta.path === "/") {
     tags.push(`<script type="application/ld+json">${JSON.stringify(localBusiness()).replace(/</g, "\\u003c")}</script>`);
   }
@@ -113,14 +151,24 @@ export function redirectPage(to: string): string {
  * /llms.txt: resumen en texto plano para asistentes de IA (horario, sitio,
  * dónde pedir). Sale de los mismos datos que la web, para que no se desfase.
  */
-export function llmsTxt(): string {
+export function llmsTxt(pagesToList = PAGES): string {
+  const market = pagesToList.some((p) => p.path === MARKET.path && !p.noindex)
+    ? `## [Caseta 9 del mercadillo de Navidad de Pozuelo](${canonicalUrl(MARKET.path)})
+
+Solo del 19 al 28 de diciembre de 2026, hasta las 20:00 del día 28 (hora de Madrid). Raíz y Grano está en el bulevar de la Avenida de Europa, Pozuelo de Alarcón, Madrid, entre ABANCA y Santander, junto a la calle Oslo. [Cómo llegar a pie](${MARKET.map}).
+Horario de la caseta de 10:00 a 15:00 y de 17:00 a 20:00, incluidos los fines de semana. ${MARKET.exceptions}
+Café de especialidad desde 2,50 €, matcha y chai desde 3,50 €, bolsas de café colombiano desde 15 €. Se pide en la caseta. Los pedidos de la app se recogen en el campus.
+
+## Campus UFV
+
+` : "";
   const shifts = SITE.hours.shifts.map((s) => `de ${formatShift(s).replace(" – ", " a ")}`).join(" y ");
-  const pages = PAGES.filter((page) => !page.noindex && page.path !== "/")
+  const pages = pagesToList.filter((page) => !page.noindex && page.path !== "/" && page.path !== MARKET.path)
     .map((page) => `- [${page.title.es.split(" · ")[0]}](${canonicalUrl(page.path)}): ${page.description.es}`)
     .join("\n");
   return `# ${SITE.name}
 
-> Café de especialidad para llevar en el parking del campus de la ${SITE.address.campus} (${SITE.address.locality}, ${SITE.address.region}), entre el Edificio H y el CRAI. Abre de lunes a viernes, ${shifts}; sábado y domingo, cerrado. Se puede pedir en la barra del food truck o por adelantado en la app ${SITE.app.home} para recoger en barra.
+${market}> Café de especialidad para llevar en el parking del campus de la ${SITE.address.campus} (${SITE.address.locality}, ${SITE.address.region}), entre el Edificio H y el CRAI. Abre de lunes a viernes, ${shifts}; sábado y domingo, cerrado. Se puede pedir en la barra del food truck o por adelantado en la app ${SITE.app.home} para recoger en barra.
 
 ## Páginas
 
@@ -134,8 +182,8 @@ ${pages}
 `;
 }
 
-export function sitemap(lastmod: string): string {
-  const urls = PAGES.filter((page) => !page.noindex)
+export function sitemap(lastmod: string, pagesToList = PAGES): string {
+  const urls = pagesToList.filter((page) => !page.noindex)
     .map(
       (page) =>
         `  <url><loc>${canonicalUrl(page.path)}</loc><lastmod>${lastmod}</lastmod><priority>${page.path === "/" ? "1.0" : "0.7"}</priority></url>`,

@@ -2,6 +2,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useLocation } from "react-router";
 import { useCopy, useLang, type Copy } from "@/i18n";
 import { NOT_FOUND, findPage } from "@/routes";
+import { MARKET } from "@/content/mercadillo";
+import { MarketNotice } from "@/components/MarketNotice";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
@@ -55,6 +57,8 @@ function ScrollManager() {
 
 export function Layout({ children }: { children: ReactNode }) {
   const skip = useCopy(SKIP);
+  const path = useLocation().pathname.replace(/\/+$/, "") || "/";
+  const market = path === MARKET.path;
   return (
     <>
       <RouteMeta />
@@ -66,9 +70,12 @@ export function Layout({ children }: { children: ReactNode }) {
       >
         {skip}
       </a>
-      <Header />
-      <main id="contenido">{children}</main>
-      <Footer />
+      {!market && <Header />}
+      <main id="contenido">
+        {(path === "/" || path === "/carta") && <MarketNotice />}
+        {children}
+      </main>
+      {!market && <Footer />}
     </>
   );
 }
